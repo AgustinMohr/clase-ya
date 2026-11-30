@@ -1,8 +1,12 @@
 # Bind the port injected by the hosting platform (Railway/Render/Heroku), 8080 locally.
 server:
   port: ${PORT:8080}
+  shutdown: graceful
 
 spring:
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
+
   application:
     name: clase-ya
 
@@ -10,6 +14,25 @@ spring:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/claseya}
     username: ${DB_USERNAME:claseya}
     password: ${DB_PASSWORD:claseya}
+    # RT-09: explicit pool for a serverless database (Neon suspends idle compute and closes its
+    # connections). Defaults are conservative and overridable per environment; size the pool below
+    # the connection limit of the Neon plan in use (instances x DB_POOL_MAX_SIZE).
+    hikari:
+      pool-name: claseya
+      maximum-pool-size: ${DB_POOL_MAX_SIZE:10}
+      # Few idle connections: lets the database suspend and avoids holding connections for nothing.
+      minimum-idle: ${DB_POOL_MIN_IDLE:2}
+      idle-timeout: ${DB_POOL_IDLE_TIMEOUT_MS:120000}
+      # Shorter than Neon's idle cut-off so a pooled connection is retired before the server
+      # closes it underneath the application.
+      max-lifetime: ${DB_POOL_MAX_LIFETIME_MS:600000}
+      # Fail fast (503 through the error handler) instead of queueing a request for 30 s.
+      connection-timeout: ${DB_POOL_CONNECTION_TIMEOUT_MS:10000}
+      validation-timeout: ${DB_POOL_VALIDATION_TIMEOUT_MS:5000}
+      data-source-properties:
+        # JDBC connect timeout in seconds (the driver default is unbounded) and TCP keep-alive.
+        connectTimeout: ${DB_CONNECT_TIMEOUT_S:10}
+        tcpKeepAlive: true
 
   jpa:
     hibernate:
@@ -116,6 +139,23 @@ logging:
   pattern:
     level: "%5p [%X{requestId:-}]"
 
+# RT-05: error tracking. With SENTRY_DSN blank the SDK stays disabled (nothing leaves the process).
+# Only ERROR logs and unhandled exceptions are reported; GlobalExceptionHandler logs every 500 with
+# log.error, so the logback appender already covers them. The exception resolver is moved to the
+# lowest precedence so handled 4xx exceptions are never reported (and 500s are not sent twice).
+# No PII, no request bodies, no tracing, no breadcrumbs; SentryEventScrubber strips the rest.
+sentry:
+  dsn: ${SENTRY_DSN:}
+  environment: ${SENTRY_ENVIRONMENT:local}
+  release: ${RENDER_GIT_COMMIT:unknown}
+  send-default-pii: false
+  max-request-body-size: none
+  traces-sample-rate: 0
+  max-breadcrumbs: 0
+  exception-resolver-order: 2147483647
+  logging:
+    minimum-event-level: error
+
 # OPS-001: health is public; metrics require ADMIN (see SecurityConfig). Details are
 # never shown, so the health endpoint cannot leak database/host information.
 management:
@@ -126,6 +166,14 @@ management:
   endpoint:
     health:
       show-details: never
+      # Separate probes (RT-14): liveness only says "the JVM is up", so a database outage (Neon
+      # autosuspend or downtime) never makes the platform restart a healthy process. Readiness
+      # additionally requires the database. The aggregate /actuator/health still includes it.
+      probes:
+        enabled: true
+      group:
+        readiness:
+          include: readinessState,db
   health:
     # Mail is optional (registration answers 503 without SMTP); it must not mark the
     # whole application as DOWN and trigger a restart loop on the platform.
@@ -139,6 +187,8 @@ oauth:
   google:
     issuer: ${GOOGLE_ISSUER:https://accounts.google.com}
     client-id: ${GOOGLE_CLIENT_ID:}
+    # Connect/read timeout when fetching Google's discovery document and keys (B-06).
+    api-call-timeout: ${GOOGLE_API_CALL_TIMEOUT:PT5S}
 
 # DEVELOPMENT ONLY: seed the demo dataset on startup (db/seed/demo-data.sql).
 # Opt-in on purpose: if DEMO_SEED is missing, nothing is seeded, so a production
@@ -149,6 +199,12 @@ app:
   # X-Forwarded-For/Forwarded. It is required before trusting those headers for rate limiting.
   deployment:
     behind-trusted-proxy: ${BEHIND_TRUSTED_PROXY:false}
+    # RT-08: shared secret that Vercel sets as X-Origin-Secret on every proxied request. When set,
+    # requests without it (direct hits to the backend URL) are rejected with 403. Blank = disabled.
+    origin-secret: ${ORIGIN_SECRET:}
+
+  human-check:
+    ttl: ${HUMAN_CHECK_TTL:PT720H}
 
   # SEO-001: origin used in canonical URLs, sitemap locations and robots.txt.
   # In production it must match the public SPA origin (APP_BASE_URL).
@@ -195,6 +251,8 @@ app:
       enabled: ${CAPTCHA_ENABLED:false}
       secret: ${TURNSTILE_SECRET:}
       verify-url: ${TURNSTILE_VERIFY_URL:https://challenges.cloudflare.com/turnstile/v0/siteverify}
+      # Bounded on purpose: the check runs inside the registration request (B-06).
+      api-call-timeout: ${TURNSTILE_API_CALL_TIMEOUT:PT5S}
 
   # STOR-01: evidence storage. postgres = bytea (local/tests); s3 = private R2/S3 bucket.
   storage:

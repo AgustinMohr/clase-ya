@@ -10,6 +10,7 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -55,11 +56,19 @@ public class BrevoEmailSender implements EmailSender {
 
     @Override
     public void send(String toEmail, String subject, String text) {
-        Map<String, Object> payload = Map.of(
-                "sender", Map.of("email", from, "name", SENDER_NAME),
-                "to", List.of(Map.of("email", toEmail)),
-                "subject", subject,
-                "textContent", text);
+        send(toEmail, new EmailContent(subject, text, null));
+    }
+
+    @Override
+    public void send(String toEmail, EmailContent content) {
+        Map<String, Object> payload = new HashMap<>();
+        payload.put("sender", Map.of("email", from, "name", SENDER_NAME));
+        payload.put("to", List.of(Map.of("email", toEmail)));
+        payload.put("subject", content.subject());
+        payload.put("textContent", content.text());
+        if (content.html() != null) {
+            payload.put("htmlContent", content.html());
+        }
         try {
             restClient.post()
                     .uri(apiUrl)
@@ -70,9 +79,17 @@ public class BrevoEmailSender implements EmailSender {
                     .toBodilessEntity();
         } catch (RestClientResponseException ex) {
             int status = ex.getStatusCode().value();
-            if (status == 400 || status == 401 || status == 403) {
+            if (status == 400) {
                 throw new PermanentNotificationException(
                         "Email provider rejected the request (" + status + ")");
+            }
+            if (status == 401 || status == 403) {
+                // Credential/IP problem on our side, fixable by the operator: keep retrying with
+                // backoff instead of dropping the activation token (B-01).
+                log.error("Email provider refused our credentials ({}). Check EMAIL_API_KEY and "
+                        + "the authorized IPs in Brevo.", status);
+                throw new NotificationDeliveryException(
+                        "Email provider refused the credentials (" + status + ")", ex);
             }
             log.warn("Email provider returned {}", status);
             throw new NotificationDeliveryException("Email provider failed (" + status + ")", ex);

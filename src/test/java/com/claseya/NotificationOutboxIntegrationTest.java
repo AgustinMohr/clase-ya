@@ -16,14 +16,17 @@ import com.claseya.notification.repository.MessageLinkTokenRepository;
 import com.claseya.notification.repository.NotificationOutboxRepository;
 import com.claseya.notification.service.ActivationLinkSender;
 import com.claseya.notification.service.ContactNotificationSender;
+import com.claseya.notification.service.EmailContent;
 import com.claseya.notification.service.EmailSender;
 import com.claseya.notification.service.MessageLinkTokenService;
+import com.claseya.notification.service.NotificationDeliveryException;
 import com.claseya.notification.service.NotificationOutboxService;
 import com.claseya.notification.service.NotificationOutboxWorker;
 import com.claseya.notification.service.PermanentNotificationException;
 import com.claseya.user.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -44,6 +47,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
@@ -111,8 +115,11 @@ class NotificationOutboxIntegrationTest {
     @BeforeEach
     void cleanOutbox() {
         // Tests share one container (the worker needs real commits); start each case empty.
+        reset(sender, activationLinkSender, emailSender);
         outboxRepository.deleteAll();
+        outboxRepository.flush();
         linkTokenRepository.deleteAll();
+        linkTokenRepository.flush();
     }
 
     @Test
@@ -193,8 +200,10 @@ class NotificationOutboxIntegrationTest {
 
         assertThat(worker.processDue()).isEqualTo(1);
 
-        verify(emailSender, times(1))
-                .send(eq(user.getEmail()), anyString(), contains("token=raw-reset"));
+        ArgumentCaptor<EmailContent> content = ArgumentCaptor.forClass(EmailContent.class);
+        verify(emailSender, times(1)).send(eq(user.getEmail()), content.capture());
+        assertThat(content.getValue().subject()).isEqualTo("Restablecé tu contraseña de ClaseYa");
+        assertThat(content.getValue().text()).contains("token=raw-reset");
         NotificationOutboxEntry row = passwordResetRows().get(0);
         assertThat(row.getStatus()).isEqualTo(OutboxStatus.SENT);
         assertThat(row.getPayload()).doesNotContainKey("token");
@@ -206,13 +215,48 @@ class NotificationOutboxIntegrationTest {
         User user = createTeacher();
         outboxService.enqueuePasswordReset(user.getId(), user.getEmail(), UUID.randomUUID(), "raw-reset");
         doThrow(new PermanentNotificationException("Email delivery is not configured"))
-                .when(emailSender).send(anyString(), anyString(), anyString());
+                .when(emailSender).send(anyString(), any(EmailContent.class));
 
         assertThat(worker.processDue()).isZero();
 
         NotificationOutboxEntry row = passwordResetRows().get(0);
         assertThat(row.getStatus()).isEqualTo(OutboxStatus.DEAD);
         assertThat(row.getPayload()).doesNotContainKey("token");
+    }
+
+    /**
+     * B-01: a provider that refuses our credentials (Brevo 401/403) is an operator problem, not a
+     * property of the message. The row must stay retryable with its activation token intact, and
+     * recover once the credentials are fixed.
+     */
+    @Test
+    void activationRejectedForCredentialsStaysRetryableAndRecoversWithTheTokenIntact() {
+        User teacher = createTeacher();
+        outboxService.enqueueActivation(teacher.getId(), teacher.getEmail(), UUID.randomUUID(), "raw-recovers");
+        doThrow(new NotificationDeliveryException("Email provider refused the credentials (401)"))
+                .when(activationLinkSender).send(anyString(), anyString());
+
+        assertThat(worker.processDue()).isZero();
+
+        NotificationOutboxEntry failed = activationRows().get(0);
+        assertThat(failed.getStatus()).isEqualTo(OutboxStatus.FAILED);
+        assertThat(failed.getAttempts()).isEqualTo(1);
+        assertThat(failed.getNextAttemptAt()).isAfter(Instant.now());
+        assertThat(failed.getPayload()).containsEntry("token", "raw-recovers");
+
+        // The operator fixes the API key: the same row is delivered on the next due attempt.
+        reset(activationLinkSender);
+        failed.setNextAttemptAt(Instant.now().minus(Duration.ofSeconds(1)));
+        outboxRepository.saveAndFlush(failed);
+
+        assertThat(worker.processDue()).isEqualTo(1);
+
+        verify(activationLinkSender, times(1))
+                .send(eq(teacher.getEmail()), contains("token=raw-recovers"));
+        NotificationOutboxEntry recovered = activationRows().get(0);
+        assertThat(recovered.getStatus()).isEqualTo(OutboxStatus.SENT);
+        assertThat(recovered.getAttempts()).isEqualTo(2);
+        assertThat(recovered.getPayload()).doesNotContainKey("token");
     }
 
     @Test
