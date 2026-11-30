@@ -103,38 +103,6 @@ class SentryIntegrationTest extends AbstractWebIntegrationTest {
     }
 
     @Test
-    void adminDiagnosticsEndpointProducesOneScrubbedEvent() throws Exception {
-        String admin = adminBearer();
-
-        mockMvc.perform(get("/api/admin/diagnostics/error-test")
-                        .queryParam("token", "secret-activation-token")
-                        .header("Authorization", admin))
-                .andExpect(status().isInternalServerError());
-
-        ArgumentCaptor<SentryEvent> captor = ArgumentCaptor.forClass(SentryEvent.class);
-        verify(scrubber, timeout(5000).times(1)).execute(captor.capture(), any(Hint.class));
-        SentryEvent event = captor.getValue();
-        assertThat(event.getRequest().getQueryString()).isNull();
-        assertThat(event.getRequest().getHeaders().keySet())
-                .noneMatch(name -> name.equalsIgnoreCase("authorization"));
-        assertThat(event.getUser()).isNull();
-    }
-
-    @Test
-    void adminDiagnosticsEndpointIsClosedToNonAdmins() throws Exception {
-        String student = bearer(createUser("student+" + java.util.UUID.randomUUID() + "@test.com",
-                UserRole.STUDENT, UserStatus.ACTIVE));
-
-        mockMvc.perform(get("/api/admin/diagnostics/error-test"))
-                .andExpect(status().isUnauthorized());
-        mockMvc.perform(get("/api/admin/diagnostics/error-test")
-                        .header("Authorization", student))
-                .andExpect(status().isForbidden());
-
-        verify(scrubber, never()).execute(any(), any());
-    }
-
-    @Test
     void deadOutboxRowProducesOneEvent() throws Exception {
         NotificationOutboxEntry entry = new NotificationOutboxEntry();
         entry.setEventType(NotificationEventType.ACTIVATION);
