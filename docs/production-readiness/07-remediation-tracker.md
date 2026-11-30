@@ -47,8 +47,8 @@ Columnas: ID de tracker · origen (ID en informes) · severidad · estado · tip
 
 | ID | Origen | Hallazgo | Sev. | Estado | Intervención | Esf. | WP |
 |---|---|---|---|---|---|---|---|
-| RT-11 | 06 I-05 | Acciones de GitHub sin fijar por SHA | P2 | OPEN | N1 | S | WP-1 |
-| RT-12 | 06 I-06 | Sin SAST/CodeQL | P2 | OPEN | N1 + Manual (activar code scanning) | S | WP-1 |
+| RT-11 | 06 I-05 | Acciones de GitHub sin fijar por SHA | P2 | CLOSED (PR #92; verificado 2026-11-30; ver nota) | N1 | S | WP-1 |
+| RT-12 | 06 I-06 | Sin SAST/CodeQL | P2 | CLOSED (verificado 2026-11-30; ver nota) | N1 + Manual (activar code scanning) | S | WP-1 |
 | RT-13 | 06 I-07, I-08 | Trivy no bloquea ni corre en PR; imágenes base flotantes; sin Dependabot Docker | P2 | OPEN | N1 | M | WP-1 |
 | RT-14 | 06 I-10 | Sin sondas liveness/readiness separadas; ruta de health de `comandos.txt` inexistente; DB en health | P2 | CLOSED (PR #67; verificado 2026-11-26; ver nota) | N1 + Manual (Render) | S | WP-3 |
 | RT-15 | 06 I-12 | Logs en texto plano, sin agregador; email del destinatario en logs SMTP | P2 | OPEN | N1 + Manual | S | WP-3 |
@@ -422,6 +422,9 @@ Incluso con todo el plan ejecutado:
 - **RT-28, cierre (2026-11-26):** el propietario informa que el login con Google funciona en producción y envió un registro nuevo. Las rutas de fallo (timeout de 5 s, Google caído → 503) solo están cubiertas por tests (PR #66). Residual aceptado: Turnstile sigue dentro de la transacción de `register()`.
 - **RT-06 (2026-11-26, falla en producción):** un registro nuevo no recibió el correo de activación. Causa sin determinar: faltan las filas del outbox y los logs. PR #86 agrega el botón de reenvío con espera de 30 s; no corrige la entrega.
 - **RT-06, cierre (2026-11-26):** con una dirección nueva, el propietario recibió el correo de activación y activó la cuenta en producción. La falla anterior no creó fila en el outbox (probable email ya registrado; no verificado). Consultas del propietario: 5 filas `SENT` y 6 `DEAD`; las 6 son `ACTIVATION`, 1 intento, `Email provider rejected the request (401)`, entre 2026-11-13 18:56 y 2026-11-16 22:25, todas anteriores al primer envío correcto posterior (2026-11-16 22:26) y a la corrección que vuelve reintentable el 401. Test de integración del reintento: PR #65; alerta de `DEAD`: PR #84. Residual: no se verificó el dominio remitente en Brevo y no hay política tras agotar los reintentos más allá de la alerta.
+- **RT-11, cierre (2026-11-30):** PR #92 fija por SHA todas las acciones de `.github/workflows`. CI en verde en el PR; `Container scan` y `Dependency submission` en success sobre `main` (0e72d4f). Dependabot (`github-actions`, hacia `dev`) propone las actualizaciones.
+- **RT-12, cierre (2026-11-30):** CodeQL por default setup activo (API: `configured`; actions, Java/Kotlin, JavaScript/TypeScript) y checks `Analyze` en verde en los PR. Alertas abiertas, sobre `dev`: 2 `high` de CodeQL (CSRF deshabilitado en `SecurityConfig.java`; comparación de URL en `check-csp.mjs`), sin triaje.
+- **CVE abiertos en `spring-webmvc` 6.2.19 (Trivy, 2026-11-30):** CVE-2026-47884 (`XsltView`) y CVE-2026-47890 (fragmentos de vista por SSE), `critical`. Búsqueda del agente en `pom.xml` y `src/main`: sin `XsltView`, `SseEmitter`, `text/event-stream`, motores de vistas ni WebFlux, por lo que no se observan las condiciones de explotación (fuentes secundarias; no se revisó el aviso oficial). La corrección abierta es Spring Framework 7.0.9 (Spring Boot 4): decisión pendiente.
 
 ### Notas sobre hallazgos con evidencia parcial (siguen OPEN)
 
