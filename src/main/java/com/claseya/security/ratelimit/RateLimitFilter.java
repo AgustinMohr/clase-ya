@@ -2,7 +2,7 @@ package com.claseya.security.ratelimit;
 
 import com.claseya.common.exception.ApiError;
 import com.claseya.security.AppUserDetails;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;

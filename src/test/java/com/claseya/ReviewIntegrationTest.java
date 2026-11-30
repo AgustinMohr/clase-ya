@@ -15,7 +15,7 @@ import com.claseya.review.repository.ReviewModerationEventRepository;
 import com.claseya.review.repository.ReviewRepository;
 import com.claseya.student.repository.StudentProfileRepository;
 import com.claseya.teacher.repository.TeacherProfileRepository;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;

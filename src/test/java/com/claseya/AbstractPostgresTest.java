@@ -3,7 +3,7 @@ package com.claseya;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
-import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.postgresql.PostgreSQLContainer;
 
 /**
  * Starts a single PostgreSQL test container per JVM (not per test class). JUnit's
@@ -15,10 +15,10 @@ public abstract class AbstractPostgresTest {
 
     protected static final String TEST_SECRET = "test-secret-that-is-at-least-thirty-two-bytes-long-for-hmac-sha-256";
 
-    protected static final PostgreSQLContainer<?> POSTGRES;
+    protected static final PostgreSQLContainer POSTGRES;
 
     static {
-        POSTGRES = new PostgreSQLContainer<>("postgres:16")
+        POSTGRES = new PostgreSQLContainer("postgres:16")
                 .withDatabaseName("claseya")
                 .withUsername("claseya")
                 .withPassword("claseya");

@@ -68,7 +68,7 @@ tests y contra PostgreSQL 18 (Neon) en un branch descartable antes de producció
 
 | Archivos | Cambio |
 |---|---|
-| `pom.xml` | parent 4.1.x; `starter-webmvc`; `starter-flyway`; `sentry-spring-boot-4-starter` + Sentry 8.66.0; starters de test `webmvc-test` y `security-test`; artefactos `testcontainers-postgresql` y `testcontainers-junit-jupiter` (2.0.x) |
+| `pom.xml` | parent 4.1.x; `starter-webmvc`; `starter-restclient` (detectado en implementación: auto-configuración de `RestClient.Builder`); `starter-flyway`; `sentry-spring-boot-4-starter` + Sentry 8.66.0; starters de test `webmvc-test` y `security-test`; artefactos `testcontainers-postgresql` y `testcontainers-junit-jupiter` (2.0.x) |
 | Java `main` (6) | `tools.jackson.databind.ObjectMapper`; nuevos paquetes de `HealthIndicator` y `ErrorController` |
 | Java `test` (~22) | Jackson 3, `AutoConfigureMockMvc`, API deprecada de `PostgreSQLContainer` |
 | `application.yml` | solo propiedades renombradas que se detecten (`spring-boot-properties-migrator` temporal, no se commitea) |

@@ -1,5 +1,5 @@
 # ---------------------------------------------------------------------------
-# ClaseYa backend — multi-stage build (Spring Boot 3.5.16 / Java 17)
+# ClaseYa backend — multi-stage build (Spring Boot 4.1 / Java 17)
 # Stage 1 compiles with Maven; stage 2 ships only the runnable JAR, runs as a
 # non-root user and exposes a container health check (OPS-02).
 # ---------------------------------------------------------------------------
