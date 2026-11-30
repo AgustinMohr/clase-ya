@@ -8,7 +8,7 @@ import com.claseya.model.enums.UserStatus;
 import com.claseya.model.enums.VerificationStatus;
 import com.claseya.teacher.repository.TeacherEducationRepository;
 import com.claseya.teacher.repository.TeacherProfileRepository;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mock.web.MockMultipartFile;

@@ -16,7 +16,7 @@ import com.claseya.model.enums.UserStatus;
 import com.claseya.model.enums.VerificationStatus;
 import com.claseya.student.repository.StudentProfileRepository;
 import com.claseya.teacher.repository.TeacherProfileRepository;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
@@ -50,7 +50,7 @@ class ApiContractIntegrationTest extends AbstractWebIntegrationTest {
 
     private static Set<String> fields(JsonNode node) {
         Set<String> names = new LinkedHashSet<>();
-        node.fieldNames().forEachRemaining(names::add);
+        node.propertyNames().forEach(names::add);
         return names;
     }
 
@@ -138,6 +138,17 @@ class ApiContractIntegrationTest extends AbstractWebIntegrationTest {
         assertThat(page.get("content")).hasSize(1);
         assertThat(fields(page.get("content").get(0))).containsExactlyInAnyOrder(
                 "id", "name", "slug", "description", "active", "createdAt", "updatedAt");
+    }
+
+    /** OPS-005: freezes the serialization rules that a Jackson upgrade could silently change. */
+    @Test
+    void serializationContract_isoInstantsAndOmittedNulls() throws Exception {
+        JsonNode error = toJson(getJson("/api/auth/me", null, 401));
+
+        assertThat(fields(error)).containsExactlyInAnyOrder(
+                "timestamp", "status", "error", "message", "path");
+        assertThat(error.get("timestamp").asText())
+                .matches("\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z");
     }
 
     @Test
