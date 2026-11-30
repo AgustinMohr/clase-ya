@@ -1,6 +1,6 @@
 # ADR-035 — Migrar el backend a Spring Boot 4.1
 
-**Estado:** Propuesto (2026-11-30).
+**Estado:** Aceptado (2026-11-30, aprobado por el propietario).
 **Origen:** CVE-2026-47884 y CVE-2026-47890 en `spring-webmvc` 6.2.19.
 **Relacionado:** `OPS-005`, `ADR-018`.
 

@@ -1,6 +1,6 @@
 # OPS-005 — Migración a Spring Boot 4.1
 
-**Estado:** en REVIEW (sin implementar). **Decisión de arquitectura:** `ADR-035`.
+**Estado:** aprobada por el propietario (2026-11-30), en implementación. **Decisión de arquitectura:** `ADR-035`.
 
 ## 1. ID
 
