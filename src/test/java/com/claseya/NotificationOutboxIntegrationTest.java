@@ -34,7 +34,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.postgresql.PostgreSQLContainer;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -64,10 +64,10 @@ class NotificationOutboxIntegrationTest {
     private static final String TEST_SECRET =
             "test-secret-that-is-at-least-thirty-two-bytes-long-for-hmac-sha-256";
 
-    private static final PostgreSQLContainer<?> POSTGRES;
+    private static final PostgreSQLContainer POSTGRES;
 
     static {
-        POSTGRES = new PostgreSQLContainer<>("postgres:16")
+        POSTGRES = new PostgreSQLContainer("postgres:16")
                 .withDatabaseName("claseya_outbox")
                 .withUsername("claseya")
                 .withPassword("claseya");

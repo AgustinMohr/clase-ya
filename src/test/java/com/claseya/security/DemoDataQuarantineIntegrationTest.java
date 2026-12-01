@@ -8,7 +8,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
-import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.postgresql.PostgreSQLContainer;
 
 import java.util.Map;
 
@@ -23,10 +23,10 @@ class DemoDataQuarantineIntegrationTest {
     private static final String DEMO_EMAIL = "ops003.demo@claseya.dev";
     private static final String REAL_EMAIL = "ops003.real@example.com";
 
-    private static final PostgreSQLContainer<?> POSTGRES;
+    private static final PostgreSQLContainer POSTGRES;
 
     static {
-        POSTGRES = new PostgreSQLContainer<>("postgres:16")
+        POSTGRES = new PostgreSQLContainer("postgres:16")
                 .withDatabaseName("claseya_quarantine")
                 .withUsername("claseya")
                 .withPassword("claseya");

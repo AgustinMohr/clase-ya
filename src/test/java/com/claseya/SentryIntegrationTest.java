@@ -11,6 +11,8 @@ import io.sentry.Hint;
 import io.sentry.SentryEvent;
 import io.sentry.ITransportFactory;
 import io.sentry.NoOpTransportFactory;
+import io.sentry.Sentry;
+import io.sentry.SentryOptions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -78,6 +80,8 @@ class SentryIntegrationTest extends AbstractWebIntegrationTest {
         SentryEvent event = captor.getValue();
 
         assertThat(event.getRequest()).isNotNull();
+        assertThat(event.getRequest().getData()).isNull();
+        assertThat(event.getUser() == null ? null : event.getUser().getIpAddress()).isNull();
         assertThat(event.getRequest().getQueryString()).isNull();
         assertThat(event.getRequest().getCookies()).isNull();
         assertThat(event.getRequest().getHeaders().keySet())
@@ -88,6 +92,20 @@ class SentryIntegrationTest extends AbstractWebIntegrationTest {
         assertThat(event.getExceptions()).isNotEmpty();
         event.getExceptions().forEach(exception ->
                 assertThat(exception.getValue()).doesNotContain("jane@example.com"));
+    }
+
+    /**
+     * OPS-005: sentry-java deprecates `send-default-pii` in favour of `data-collection`. While only
+     * the former is configured, the SDK must keep collecting no personal data.
+     */
+    @Test
+    void sdkCollectsNoPersonalData() {
+        SentryOptions options = Sentry.getCurrentScopes().getOptions();
+
+        assertThat(options.isSendDefaultPii()).isFalse();
+        assertThat(options.getDataCollectionResolver().isDataCollectionConfigured()).isFalse();
+        assertThat(options.getDataCollectionResolver().isUserInfo()).isFalse();
+        assertThat(options.getDataCollectionResolver().isIncomingRequestBody()).isFalse();
     }
 
     @Test

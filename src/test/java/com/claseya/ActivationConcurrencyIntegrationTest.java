@@ -18,7 +18,7 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
-import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.postgresql.PostgreSQLContainer;
 
 import java.time.Instant;
 import java.util.ArrayList;
@@ -49,10 +49,10 @@ class ActivationConcurrencyIntegrationTest {
     private static final String TEST_SECRET =
             "test-secret-that-is-at-least-thirty-two-bytes-long-for-hmac-sha-256";
 
-    private static final PostgreSQLContainer<?> POSTGRES;
+    private static final PostgreSQLContainer POSTGRES;
 
     static {
-        POSTGRES = new PostgreSQLContainer<>("postgres:16")
+        POSTGRES = new PostgreSQLContainer("postgres:16")
                 .withDatabaseName("claseya_activation_race")
                 .withUsername("claseya")
                 .withPassword("claseya");
