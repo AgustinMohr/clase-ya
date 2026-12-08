@@ -21,7 +21,7 @@
         <java.version>17</java.version>
         <jjwt.version>0.12.6</jjwt.version>
         <bucket4j.version>8.21.0</bucket4j.version>
-        <sentry.version>8.66.0</sentry.version>
+        <sentry.version>8.67.0</sentry.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
     </properties>
