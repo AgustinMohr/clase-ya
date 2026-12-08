@@ -149,7 +149,7 @@ terminado.
 - **Playwright** para tests end-to-end.
 
 ### Backend (`src/`)
-- **Java 17**, **Maven**, **Spring Boot 3.5.16**.
+- **Java 17**, **Maven**, **Spring Boot 4.1.3**.
 - Arquitectura de **monolito modular** (paquetes por dominio bajo `com.claseya`), con capas
   `controller → service → repository`.
 - **Spring Web** (REST), **Spring Security** (JWT sin estado), **Spring Data JPA / Hibernate**,

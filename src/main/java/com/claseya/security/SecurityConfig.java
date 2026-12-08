@@ -4,7 +4,7 @@ import com.claseya.security.ratelimit.ClientIpResolver;
 import com.claseya.security.ratelimit.RateLimitFilter;
 import com.claseya.security.ratelimit.RateLimitProperties;
 import com.claseya.security.ratelimit.RateLimitService;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

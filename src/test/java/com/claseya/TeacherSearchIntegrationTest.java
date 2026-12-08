@@ -25,7 +25,7 @@ import com.claseya.teacher.repository.TeacherEducationRepository;
 import com.claseya.teacher.repository.TeacherModalityRepository;
 import com.claseya.teacher.repository.TeacherProfileRepository;
 import com.claseya.teacher.repository.TeacherSubjectRepository;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
