@@ -9,7 +9,7 @@ Documenta cómo se ejecutan realmente los tests del proyecto.
   CAPTCHA de Turnstile, validación del `id_token` de Google y almacenamiento/escaneo de evidencia
   (`S3DocumentStorageTest`, `ClamAvDocumentScannerTest`, `VerificationDocumentServiceTest`).
 - **Integración** (`*IntegrationTest`, con `@SpringBootTest` + MockMvc + Testcontainers):
-  prueban el stack completo sobre PostgreSQL 16 real (auth, dominio académico, perfiles, búsqueda,
+  prueban el stack completo sobre PostgreSQL 18 real (auth, dominio académico, perfiles, búsqueda,
   favoritos, mensajería, disponibilidad, verificación, reviews/rating, admin, outbox, sitemap/SEO,
   endurecimiento HTTP y contratos de payload (`ApiContractIntegrationTest`). La
   suite actual tiene **438 métodos de test** (unitarios + integración, conteo estático) y **2 reglas
@@ -26,7 +26,7 @@ Documenta cómo se ejecutan realmente los tests del proyecto.
 
 ## Infraestructura compartida
 
-- `AbstractPostgresTest`: arranca **un contenedor** `postgres:16` por JVM (singleton + shutdown
+- `AbstractPostgresTest`: arranca **un contenedor** `postgres:18` por JVM (singleton + shutdown
   hook; se evita el ciclo por-clase de Testcontainers que colgaba en Windows) y registra
   datasource + `jwt.secret`/`jwt.expiration` de test vía `@DynamicPropertySource`.
 - `AbstractWebIntegrationTest`: `@SpringBootTest` + `@AutoConfigureMockMvc`, helpers HTTP
