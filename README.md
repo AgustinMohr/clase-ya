@@ -161,7 +161,7 @@ terminado.
 ### Persistencia
 - **PostgreSQL** como única base. El schema es propiedad de **Flyway** (migraciones `V1..V21`).
 - Hibernate corre con `ddl-auto=validate`: la app **no** genera ni modifica el schema.
-- **Testcontainers (postgres:16)** para los tests de integración.
+- **Testcontainers (postgres:18)** para los tests de integración.
 
 ### Seguridad
 - Autenticación **JWT sin estado** (cookie `HttpOnly` para el navegador; Bearer solo para la suite de integración/tooling), contraseñas con **BCrypt**,
@@ -491,7 +491,7 @@ controles de abuso apagados sin que nadie lo haya decidido.
 
 ### Base de datos local (Docker)
 
-El repositorio incluye `docker-compose.yml` con un `postgres:16`:
+El repositorio incluye `docker-compose.yml` con un `postgres:18`:
 
 ```powershell
 docker compose up -d postgres
@@ -677,7 +677,7 @@ scripts\seed-demo.ps1   # requiere el contenedor claseya-pg corriendo
 
 - **Unitarios** (sin Spring ni base): p. ej. `JwtServiceTest`, `JwtSecretValidatorTest`,
   `GoogleIdTokenVerifierTest`, `VerificationAggregatorTest`, `AvailabilityValidationTest`.
-- **Integración** (`@SpringBootTest` + MockMvc + **Testcontainers PostgreSQL 16**): stack completo
+- **Integración** (`@SpringBootTest` + MockMvc + **Testcontainers PostgreSQL 18**): stack completo
   —auth, OAuth, catálogo académico, perfiles, búsqueda de profesores, tarjetas, favoritos,
   mensajería, disponibilidad y el circuito de verificación—. Ejecutan contra una base real y
   verifican casos de error, ownership (IDOR), roles y visibilidad.

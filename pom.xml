@@ -230,7 +230,7 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <configuration>
-                    <!-- Run tests with a UTC JVM default timezone: the postgres:16 test
+                    <!-- Run tests with a UTC JVM default timezone: the postgres:18 test
                          container's tzdata rejects legacy local zone names like
                          America/Buenos_Aires that the PG JDBC driver sends by default.
                          api.version: docker-java pins a default Docker API version that
