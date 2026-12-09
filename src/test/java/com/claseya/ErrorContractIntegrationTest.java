@@ -16,6 +16,6 @@ class ErrorContractIntegrationTest extends AbstractWebIntegrationTest {
         assertThat(body).contains("\"status\":404")
                 .contains("\"error\":\"Not Found\"")
                 .contains("\"path\":\"/error\"")
-                .doesNotContain("999");
+                .doesNotContain("\"status\":999");
     }
 }
