@@ -12,7 +12,7 @@ Write-Host "== ClaseYa: verificación reproducible ==" -ForegroundColor Cyan
 docker info *> $null
 if ($LASTEXITCODE -ne 0) {
     Write-Host "Docker Desktop no está disponible." -ForegroundColor Yellow
-    Write-Host "Los tests de integración requieren Docker (Testcontainers postgres:16)." -ForegroundColor Yellow
+    Write-Host "Los tests de integración requieren Docker (Testcontainers postgres:18)." -ForegroundColor Yellow
     Write-Host "Arrancá Docker Desktop y volvé a ejecutar este script." -ForegroundColor Yellow
     exit 1
 }

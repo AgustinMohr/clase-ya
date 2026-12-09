@@ -1,9 +1,10 @@
-# Local development database (DEV-01). Start it with:
+# Local development database (DEV-01). PostgreSQL 18 matches Neon (RT-46); its image keeps data under
+# /var/lib/postgresql, so the volume is new: an old PostgreSQL 16 volume is not reused. Start it with:
 #   docker compose up -d postgres
 # The backend defaults in application.yml already point to localhost:5432/claseya.
 services:
   postgres:
-    image: postgres:16
+    image: postgres:18
     container_name: claseya-pg
     environment:
       POSTGRES_USER: claseya
@@ -12,7 +13,7 @@ services:
     ports:
       - "5432:5432"
     volumes:
-      - claseya-pg-data:/var/lib/postgresql/data
+      - claseya-pg18-data:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U claseya -d claseya"]
       interval: 5s
@@ -20,4 +21,4 @@ services:
       retries: 10
 
 volumes:
-  claseya-pg-data:
+  claseya-pg18-data:
