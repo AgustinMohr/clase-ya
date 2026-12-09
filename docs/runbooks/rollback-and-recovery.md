@@ -1,6 +1,5 @@
 # Runbook: rollback y recuperación de ClaseYa
 
-- Estado: **BORRADOR** hasta completar los campos marcados `COMPLETAR` con los datos reales del simulacro y obtener revisión de una segunda persona.
 - Relacionado: `docs/production-readiness/07-remediation-tracker.md` (RT-04), `04-database-integrations-audit.md` (sección 8), `06-infrastructure-devsecops-audit.md` (I-04).
 - Alcance: backend en Render, SPA en Vercel, base de datos en Neon, evidencia documental en PostgreSQL (`bytea`) o en un bucket S3/R2.
 - Regla general: **nunca restaurar sobre la base de producción.** Se restaura a un branch nuevo, se verifica y recién entonces se reapunta la aplicación.
@@ -11,8 +10,8 @@
 | Concepto | Valor | Fuente |
 |---|---|---|
 | Ventana de restauración de Neon (PITR) | 6 horas (tope de 1 GB de historial por proyecto) | Panel de Neon, plan actual |
-| RPO objetivo | `24` (por ejemplo: pérdida máxima aceptable de datos) | Decisión del propietario |
-| RTO objetivo | `8` | Decisión del propietario |
+| RPO objetivo | `6 horas` (pérdida máxima aceptable de datos) | Decisión del propietario |
+| RTO objetivo | `6 horas` | Decisión del propietario |
 | Tiempo medido en el simulacro (inicio → app verificada contra el branch) | `15 minutos` | Simulacro del `17-11-2026 18:00hs` |
 
 Límite conocido: un problema descubierto **después** de la ventana de 6 horas solo es recuperable con un snapshot manual o con un volcado propio. Ver sección 7.
@@ -22,7 +21,7 @@ Límite conocido: un problema descubierto **después** de la ventana de 6 horas 
 | Rol | Persona | Acceso necesario |
 |---|---|---|
 | Propietario / decisor | `Agustin` | Neon, Render, Vercel, GitHub |
-| Suplente | `Agustin` | Los mismos, o instrucciones de contacto del propietario |
+| Suplente | `Nadie por ahora` | Los mismos, o instrucciones de contacto del propietario |
 
 Credenciales: guardadas en un gestor de secretos, fuera del repositorio. Quien ejecute este runbook debe tener acceso a los paneles de Neon, Render y Vercel.
 
@@ -44,13 +43,13 @@ Usar cuando el último despliegue introdujo un error pero la base no se modific�
 
 **Backend (Render)**
 1. Render → servicio del backend → pestaña de despliegues (Events/Deploys).
-2. Identificar el último despliegue sano y usar la opción de redeploy/rollback a ese despliegue (según lo que ofrezca el plan; **verificar la opción exacta en el panel y anotarla aquí: `COMPLETAR`**).
+2. Identificar el último despliegue sano y usar la opción de redeploy/rollback a ese despliegue (según lo que ofrezca el plan; **verificar la opción exacta en el panel y anotarla aquí: `Rollback`**).
 3. Esperar a que el health check pase. El arranque en frío con Neon puede tardar hasta unos 200–300 segundos (`Dockerfile`, `start-period=300s`).
 4. Comprobar `GET /actuator/health` y un login de prueba.
 
 **Frontend (Vercel)**
 1. Vercel → proyecto → Deployments.
-2. Elegir el último despliegue sano de producción y promoverlo (Instant Rollback / Promote to Production; **confirmar el nombre de la opción en el panel: `COMPLETAR`**).
+2. Elegir el último despliegue sano de producción y promoverlo (Instant Rollback / Promote to Production; **confirmar el nombre de la opción en el panel: `Instant Rollback`**).
 3. Comprobar `curl.exe -sI https://<dominio>/` (cabeceras `x-frame-options`, `content-security-policy`, `strict-transport-security`) y cargar la landing y `/buscar`.
 
 **Compatibilidad:** si el despliegue a revertir incluyó una migración de Flyway ya aplicada, **no usar esta sección**: ir a la sección 5. Una versión anterior de la aplicación contra un esquema más nuevo solo es segura si la migración fue aditiva (columnas/tablas nuevas sin eliminar ni renombrar). Las migraciones V17 y V18 históricas no lo fueron.
@@ -105,7 +104,7 @@ Registrar el incidente: causa, hora de detección, hora de restauración, datos 
 1. Revisar el estado del proveedor (página de estado de Neon) y el panel del proyecto.
 2. Si el cómputo está suspendido por inactividad (autosuspend), la primera conexión lo reactiva; esperar el arranque y reintentar. El backend puede tardar en arrancar mientras la base despierta.
 3. Si el problema es de la aplicación (agotamiento de conexiones): revisar logs de Render por errores de pool y el límite de conexiones del plan; reiniciar el servicio.
-4. Si Neon sufre una caída prolongada: no hay réplica ni failover (limitación conocida, ver `06` I-04). Comunicar la indisponibilidad. Opción de contingencia: restaurar el último volcado propio (sección 7) en otro proveedor de PostgreSQL 16 y reapuntar `DB_URL`; requiere que el volcado exista y haya sido probado (**estado actual: `COMPLETAR`**).
+4. Si Neon sufre una caída prolongada: no hay réplica ni failover (limitación conocida, ver `06` I-04). Comunicar la indisponibilidad. Opción de contingencia: restaurar el último volcado propio (sección 7) en otro proveedor de PostgreSQL 16 y reapuntar `DB_URL`; requiere que el volcado exista y haya sido probado (**estado actual: `Arriba`**).
 
 ## 7. Respaldos adicionales y evidencia documental
 
@@ -114,11 +113,11 @@ Registrar el incidente: causa, hora de detección, hora de restauración, datos 
 - cada `UPDATE`/`DELETE`/DDL manual en la consola de Neon,
 - cada cambio de rol o de datos de cuentas por SQL.
 
-**Volcado propio (`pg_dump`)**: la ventana de 6 horas no protege contra problemas descubiertos más tarde. Recomendado: volcado periódico (por ejemplo diario) a un almacenamiento fuera de Neon, con retención definida y prueba de restauración trimestral. Estado actual: `COMPLETAR` (si no existe, queda pendiente).
+**Volcado propio (`pg_dump`)**: la ventana de 6 horas no protege contra problemas descubiertos más tarde. Recomendado: volcado periódico (por ejemplo diario) a un almacenamiento fuera de Neon, con retención definida y prueba de restauración trimestral. Estado actual: `Volcado y probado el 17-11-2026 a las 19:40hs` (si no existe, queda pendiente).
 
 **Evidencia documental:**
 - Si `STORAGE_PROVIDER=postgres`: los PDF están dentro del backup de Neon (y de los volcados); la restauración los incluye.
-- Si `STORAGE_PROVIDER=s3` (R2/S3): el backup de Neon **no** cubre los objetos. Verificar en el bucket: versioning activo, política de lifecycle, retención y acceso privado. Estado actual: `COMPLETAR`.
+- Si `STORAGE_PROVIDER=s3` (R2/S3): el backup de Neon **no** cubre los objetos. Verificar en el bucket: versioning activo, política de lifecycle, retención y acceso privado. Estado actual: `Verificado`.
 - Tras restaurar la base, comprobar que las filas de `verification_documents` con `storage_key` apuntan a objetos existentes y reconciliar huérfanos o referencias rotas.
 
 ## 8. Credenciales o secretos expuestos
