@@ -26,7 +26,7 @@ class DemoDataQuarantineIntegrationTest {
     private static final PostgreSQLContainer POSTGRES;
 
     static {
-        POSTGRES = new PostgreSQLContainer("postgres:16")
+        POSTGRES = new PostgreSQLContainer("postgres:18")
                 .withDatabaseName("claseya_quarantine")
                 .withUsername("claseya")
                 .withPassword("claseya");

@@ -14,7 +14,7 @@
 
 ClaseYa tiene una base de pruebas fuerte para un MVP:
 
-- Backend con tests unitarios e integración real sobre PostgreSQL 16 vía Testcontainers.
+- Backend con tests unitarios e integración real sobre PostgreSQL 18 vía Testcontainers.
 - Frontend con Vitest + Testing Library para lógica y componentes.
 - Playwright para flujos E2E sobre el stack real.
 - JaCoCo con piso de cobertura, ArchUnit, dependency review y escaneo de contenedor en CI.
@@ -67,7 +67,7 @@ Conteo estático actual: **535 anotaciones `@Test`/`@ParameterizedTest`** en `sr
 
 Infraestructura:
 
-- `AbstractPostgresTest`: un contenedor `postgres:16` por JVM, con shutdown hook.
+- `AbstractPostgresTest`: un contenedor `postgres:18` por JVM, con shutdown hook.
 - `AbstractWebIntegrationTest`: `@SpringBootTest` + MockMvc, helpers Bearer, usuarios y JSON.
 - `application-test.yml`: worker del outbox apagado; los tests lo ejecutan explícitamente.
 - Los tests de integración mockean email, CAPTCHA y links de activación; no tocan proveedores reales.
@@ -101,7 +101,7 @@ Limitaciones:
 
 ### 2.3 PostgreSQL y Flyway
 
-- Cada suite de integración arranca PostgreSQL 16 limpio y Flyway aplica `V1..V24`.
+- Cada suite de integración arranca PostgreSQL 18 limpio y Flyway aplica `V1..V24`.
 - `SchemaIndexIntegrationTest` verifica `idx_messages_unread`, `idx_subjects_active_name` e
   `idx_messages_conversation_created_id`.
 - `DemoSeedIntegrationTest` verifica seed idempotente y datos públicos.
@@ -168,7 +168,7 @@ Rendimiento:
 | Entorno | Uso | Datos | Proveedores |
 |---|---|---|---|
 | Local | Desarrollo y E2E rápidos | Docker PostgreSQL + demo seed | Mock/log |
-| CI | Gate por PR | PostgreSQL 16 service/Testcontainers + demo seed | Mock |
+| CI | Gate por PR | PostgreSQL 18 service/Testcontainers + demo seed | Mock |
 | Preproducción | Validación de release | Rama Neon `staging` o base desechable + fixture | Brevo sandbox, Turnstile test keys, Google test client, R2 staging |
 | Producción | Smoke post-deploy | Cuenta smoke dedicada, sin datos fake masivos | Reales |
 
@@ -345,7 +345,7 @@ Reglas:
 
 | ID | Caso | Precondiciones | Pasos | Resultado esperado | Tipo | Prioridad |
 |---|---|---|---|---|---|---|
-| DB-01 | Base nueva | PostgreSQL 16 vacío | Arrancar backend | Flyway aplica `V1..V24`; `ddl-auto=validate` pasa; health `UP` | A | P0 |
+| DB-01 | Base nueva | PostgreSQL 18 vacío | Arrancar backend | Flyway aplica `V1..V24`; `ddl-auto=validate` pasa; health `UP` | A | P0 |
 | DB-02 | Índices de caminos calientes | Migraciones aplicadas | Consultar `pg_indexes` | Existen los índices esperados | A | P0 |
 | DB-03 | Constraints críticas | Datos de prueba | Forzar duplicados, sender no participante, ventanas solapadas, review duplicada | La DB rechaza con constraint; el servicio responde `409`/`400` | A | P0 |
 | DB-04 | Upgrade desde release anterior | Rama Neon del release previo con datos | Desplegar versión nueva; observar Flyway | Migraciones pendientes aplican; datos preservados; health `UP` | M | P0 |

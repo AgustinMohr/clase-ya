@@ -67,7 +67,7 @@ class NotificationOutboxIntegrationTest {
     private static final PostgreSQLContainer POSTGRES;
 
     static {
-        POSTGRES = new PostgreSQLContainer("postgres:16")
+        POSTGRES = new PostgreSQLContainer("postgres:18")
                 .withDatabaseName("claseya_outbox")
                 .withUsername("claseya")
                 .withPassword("claseya");

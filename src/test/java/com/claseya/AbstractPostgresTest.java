@@ -18,7 +18,7 @@ public abstract class AbstractPostgresTest {
     protected static final PostgreSQLContainer POSTGRES;
 
     static {
-        POSTGRES = new PostgreSQLContainer("postgres:16")
+        POSTGRES = new PostgreSQLContainer("postgres:18")
                 .withDatabaseName("claseya")
                 .withUsername("claseya")
                 .withPassword("claseya");

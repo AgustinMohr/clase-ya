@@ -23,7 +23,7 @@ $container = docker ps -a --filter "name=^claseya-pg$" --format "{{.Names}}"
 if (-not $container) {
     Write-Host "No existe el contenedor claseya-pg." -ForegroundColor Yellow
     Write-Host "Crealo una vez con:" -ForegroundColor Yellow
-    Write-Host "  docker run --name claseya-pg -e POSTGRES_USER=claseya -e POSTGRES_PASSWORD=claseya -e POSTGRES_DB=claseya -p 5432:5432 -d postgres:16" -ForegroundColor Yellow
+    Write-Host "  docker run --name claseya-pg -e POSTGRES_USER=claseya -e POSTGRES_PASSWORD=claseya -e POSTGRES_DB=claseya -p 5432:5432 -d postgres:18" -ForegroundColor Yellow
     exit 1
 }
 
