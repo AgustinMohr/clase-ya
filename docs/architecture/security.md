@@ -18,7 +18,8 @@ real; ver el paquete `security` y `SecurityConfig`.
 - **Decisiones de seguridad IMPLEMENTADAS**: sin sesión HTTP de servidor
   (`SessionCreationPolicy.STATELESS`); cookie de sesión `HttpOnly` para el navegador (Bearer queda
   para la suite de integración/tooling); CSRF por doble submit (`X-XSRF-TOKEN`) para requests
-  autenticados por cookie;
+  autenticados por cookie; un request con `Authorization: Bearer` queda exento de CSRF y se
+  autentica solo con ese token, ignorando la cookie (CR-04);
   `GET /api/auth/me` resuelve el rol sin claims de rol; un único mensaje genérico de login
   (anti-enumeración).
 - **AUTH-001 (implementado)**: el registro por contraseña queda `PENDING` hasta que el dueño abre

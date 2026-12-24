@@ -8,6 +8,7 @@ import com.claseya.security.JwtService;
 import com.claseya.user.UserRepository;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
+import jakarta.persistence.EntityManager;
 import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -52,6 +53,7 @@ class CsrfIntegrationTest extends AbstractPostgresTest {
     @Autowired private PasswordEncoder passwordEncoder;
     @Autowired private JwtService jwtService;
     @Autowired private ObjectMapper objectMapper;
+    @Autowired private EntityManager entityManager;
 
     private User user;
 
@@ -113,6 +115,41 @@ class CsrfIntegrationTest extends AbstractPostgresTest {
 
         mockMvc.perform(post("/api/auth/logout").header("Authorization", bearer))
                 .andExpect(status().isNoContent());
+    }
+
+    /**
+     * CR-04: a Bearer header exempts the request from CSRF, so it must also be the only credential
+     * used. A valid session cookie plus a made-up Bearer must not act on the cookie's session.
+     */
+    @Test
+    void sessionCookieWithBogusBearer_doesNotBypassCsrf() throws Exception {
+        Cookie session = login(csrf());
+
+        mockMvc.perform(post("/api/auth/logout").cookie(session)
+                .header("Authorization", "Bearer not-a-token"));
+        // The test transaction caches the user: reload it so a revoked session would show.
+        entityManager.flush();
+        entityManager.clear();
+
+        mockMvc.perform(get("/api/auth/me").cookie(session))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void bearerHeaderTakesPrecedenceOverTheSessionCookie() throws Exception {
+        Cookie session = login(csrf());
+
+        mockMvc.perform(get("/api/auth/me").cookie(session)
+                        .header("Authorization", "Bearer not-a-token"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void bearerSchemeIsCaseInsensitive() throws Exception {
+        String bearer = "bearer " + jwtService.generateToken(new AppUserDetails(user));
+
+        mockMvc.perform(get("/api/auth/me").header("Authorization", bearer))
+                .andExpect(status().isOk());
     }
 
     @Test
