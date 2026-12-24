@@ -4,6 +4,7 @@ import com.claseya.model.NotificationOutboxEntry;
 import com.claseya.model.enums.NotificationEventType;
 import com.claseya.model.enums.OutboxStatus;
 import com.claseya.notification.repository.NotificationOutboxRepository;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -14,15 +15,18 @@ import java.util.UUID;
 
 /**
  * Enqueues side effects in the same transaction as the business action (REVIEW2-002).
- * Nothing is sent here: the worker delivers after commit.
+ * Nothing is sent here: {@link NotificationCommitDispatcher} delivers after commit.
  */
 @Service
 public class NotificationOutboxService {
 
     private final NotificationOutboxRepository repository;
+    private final ApplicationEventPublisher events;
 
-    public NotificationOutboxService(NotificationOutboxRepository repository) {
+    public NotificationOutboxService(NotificationOutboxRepository repository,
+                                     ApplicationEventPublisher events) {
         this.repository = repository;
+        this.events = events;
     }
 
     /**
@@ -50,6 +54,7 @@ public class NotificationOutboxService {
         entry.setStatus(OutboxStatus.PENDING);
         entry.setNextAttemptAt(Instant.now());
         repository.save(entry);
+        events.publishEvent(new OutboxEntryEnqueued());
     }
 
     /** Queues a single-use password-reset link (AUTH-003). */
@@ -71,6 +76,7 @@ public class NotificationOutboxService {
         entry.setStatus(OutboxStatus.PENDING);
         entry.setNextAttemptAt(Instant.now());
         repository.save(entry);
+        events.publishEvent(new OutboxEntryEnqueued());
     }
 
     /**
@@ -97,5 +103,6 @@ public class NotificationOutboxService {
         entry.setStatus(OutboxStatus.PENDING);
         entry.setNextAttemptAt(Instant.now());
         repository.save(entry);
+        events.publishEvent(new OutboxEntryEnqueued());
     }
 }

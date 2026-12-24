@@ -213,11 +213,15 @@ app:
   demo-seed:
     enabled: ${DEMO_SEED:false}
 
-  # REVIEW2-002: transactional outbox. The worker sends after commit, retries with backoff and
-  # uses a lease so a crashed instance does not leave rows stuck in SENDING.
+  # REVIEW2-002: transactional outbox. Delivery runs right after the business transaction commits,
+  # on the request thread; failures are retried with backoff and a lease keeps a crashed instance
+  # from leaving rows stuck in SENDING. The periodic poll is off by default: polling wakes Neon and
+  # exhausted the free compute quota in 2026-12. With it off, FAILED rows are retried on the next
+  # dispatch (any new queued email).
   notification:
     worker:
       enabled: ${NOTIFICATION_WORKER_ENABLED:true}
+      poll-enabled: ${NOTIFICATION_POLL_ENABLED:false}
       poll-interval-ms: ${NOTIFICATION_POLL_INTERVAL_MS:15000}
       batch-size: ${NOTIFICATION_BATCH_SIZE:10}
       max-attempts: ${NOTIFICATION_MAX_ATTEMPTS:5}

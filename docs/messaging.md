@@ -46,7 +46,10 @@ The contact email is **not sent inside the transaction**:
 
 1. `ConversationService.start` inserts a row in `notification_outbox` in the same transaction
    (`dedupe_key = contact:<conversationId>`). Nothing is sent yet.
-2. The worker (`NotificationWorkerScheduler`, every 15 s) claims due rows with
+2. Right after that transaction commits, `NotificationCommitDispatcher` runs the worker on the same
+   request thread (no background thread). The periodic poll (`NotificationWorkerScheduler`) is off
+   by default (`NOTIFICATION_POLL_ENABLED=false`) so Neon can suspend; without it, failed rows are
+   retried on the next dispatch. The worker claims due rows with
    `FOR UPDATE SKIP LOCKED` and a 2-minute lease, then sends **after** the claim transaction
    commits. A crashed instance releases the lease automatically.
 3. Delivery retries with backoff (1, 5, 15, 60, 240 min); after 5 attempts the row is `DEAD`.

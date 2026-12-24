@@ -465,8 +465,9 @@ desarrollo**:
 | `EMAIL_API_CALL_TIMEOUT` | `PT10S` | Timeout de conexión/lectura del envío HTTP |
 | `MESSAGE_LINK_TTL` | `PT72H` | Vigencia del enlace de un solo uso del aviso de contacto (3 días; se revoca al cerrar sesión o restablecer la contraseña). El texto del correo dice "3 días": si cambiás la variable, cambialo también en `EmailTemplates` |
 | `MESSAGE_LINK_LOG` | `false` | **Solo desarrollo**: escribe el enlace de contacto en el log en vez de enviarlo |
-| `NOTIFICATION_WORKER_ENABLED` | `true` | Activa el worker del outbox (envía después del commit) |
-| `NOTIFICATION_POLL_INTERVAL_MS` | `15000` | Cada cuánto busca el worker filas pendientes |
+| `NOTIFICATION_WORKER_ENABLED` | `true` | Activa el envío del outbox, en la misma petición y apenas se confirma la transacción |
+| `NOTIFICATION_POLL_ENABLED` | `false` | Sondeo periódico de filas pendientes (reintentos). Apagado: cada sondeo despierta a Neon |
+| `NOTIFICATION_POLL_INTERVAL_MS` | `15000` | Cada cuánto sondea, si `NOTIFICATION_POLL_ENABLED=true` |
 | `NOTIFICATION_BATCH_SIZE` | `10` | Filas que reclama el worker por pasada |
 | `NOTIFICATION_MAX_ATTEMPTS` | `5` | Intentos antes de marcar la fila `DEAD` |
 | `CAPTCHA_ENABLED` | `false` | Exige CAPTCHA (Turnstile) en el registro. **Debe ser `true` fuera de `local`/`test`** |
