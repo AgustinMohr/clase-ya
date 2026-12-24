@@ -5,7 +5,7 @@ Documenta la persistencia real: PostgreSQL + JPA/Hibernate + Flyway. No cambia e
 ## Motor y mapeo
 
 - **PostgreSQL** como única base. **Flyway** define el schema
-  (`src/main/resources/db/migration/V1..V21`); Hibernate corre con `ddl-auto=validate`, por lo que
+  (`src/main/resources/db/migration/V1..V25`); Hibernate corre con `ddl-auto=validate`, por lo que
   el modelo JPA debe coincidir con las migraciones.
 - Mapeo JPA en el módulo `model`; todas las asociaciones se mapean del lado owning y las N:M son
   entidades join explícitas (sin `@ManyToMany`).

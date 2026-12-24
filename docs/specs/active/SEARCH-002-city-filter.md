@@ -2,6 +2,7 @@
 
 **ID:** SEARCH-002
 **Estado:** En review
+**Código:** implementado; verificado el 2026-12-24 con parámetro `city` en `TeacherSearchController`, `TeacherSearchIntegrationTest`. El estado de aprobación de arriba no se modificó.
 **Origen:** auditoría de lanzamiento (2026-11-11): el PRD §3/§5 define búsqueda por materia **y
 zona**, pero `GET /api/teachers` no aceptaba ciudad y la UI no ofrecía el filtro.
 **Nivel:** 2 (contrato de API + producto).

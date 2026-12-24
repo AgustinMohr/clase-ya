@@ -2,6 +2,7 @@
 
 **ID:** FE-OAUTH-001
 **Estado:** Activa · en REVIEW · **Carpeta:** `docs/specs/active/`
+**Código:** implementado; verificado el 2026-12-24 con `GoogleSignInButton.tsx`. El estado de aprobación de arriba no se modificó.
 **Depende de:** `OAUTH-001` (backend, implementado) y `PROFILE-001` (tarjetas, parcial).
 **Referencia de producto:** `docs/product/product-requirements.md` (Google OAuth "infaltable").
 

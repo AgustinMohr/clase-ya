@@ -160,7 +160,7 @@ Target is 3NF: names of universities/careers/subjects/profiles are never duplica
 > Google OAuth, email de activación y aviso de contacto, verificación documental y admin **ya
 > implementados**; `reviews`/rating están implementados desde `V18`; `reports` y `notifications`
 > se conservan para futuro (sin entidades todavía); Calendly y bookings **se eliminaron** en `V17`.
-> Ver `OPINION-001`, `ADR-032` y `guia-proyecto.md` §8.
+> Ver `OPINION-001`, `ADR-032` y `docs/architecture/database.md`.
 
 - Spring Security / JWT auth and authorization, `UserRole`/`UserStatus` ready for it.
 - Reviews/reports/notifications implementation (tables retained), email delivery and WebSockets.

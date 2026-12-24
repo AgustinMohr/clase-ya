@@ -2,7 +2,7 @@
 
 > **Estado (2026-11-02): snapshot de Phase 3.** El esquema actual llega a `V16` y los perfiles
 > incorporaron campos posteriores (precio, ciudad, foto, disponibilidad, verificación). La
-> referencia vigente es `docs/architecture/database.md` y `guia-proyecto.md`.
+> referencia vigente es `docs/architecture/database.md` y `docs/product/domain.md`.
 
 CRUD for the academic catalog (university → academic unit → career → career-subject → subject)
 and the student/teacher profiles built on top of the Phase 1 model and Phase 2 authentication.

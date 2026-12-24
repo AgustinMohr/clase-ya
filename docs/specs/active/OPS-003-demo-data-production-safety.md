@@ -2,6 +2,7 @@
 
 **ID:** OPS-003
 **Estado:** En review
+**Código:** implementado; verificado el 2026-12-24 con `DemoDataQuarantineService`, `DemoDataQuarantineIntegrationTest`. El estado de aprobación de arriba no se modificó.
 **Origen:** auditoría de lanzamiento (2026-11-11): producción pública servía cuentas y perfiles del
 seed demo, incluida `ana.profe@claseya.dev` con la contraseña documentada `Password123`.
 **Nivel:** 2 (seguridad + datos + operación).

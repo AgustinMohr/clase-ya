@@ -2,6 +2,7 @@
 
 **ID:** PROFILE-002
 **Estado:** En review
+**Código:** implementado; verificado el 2026-12-24 con `ApiContractIntegrationTest`, `ContactModal.test.tsx`. El estado de aprobación de arriba no se modificó.
 **Origen:** auditoría de lanzamiento (2026-11-11): el registro por email no pedía nombre y
 `student_profiles` no lo guardaba. El docente veía “Sin nombre”/“Un estudiante” en la conversación y
 en el email de contacto.

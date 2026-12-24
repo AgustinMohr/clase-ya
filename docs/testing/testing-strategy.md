@@ -12,10 +12,10 @@ Documenta cómo se ejecutan realmente los tests del proyecto.
   prueban el stack completo sobre PostgreSQL 18 real (auth, dominio académico, perfiles, búsqueda,
   favoritos, mensajería, disponibilidad, verificación, reviews/rating, admin, outbox, sitemap/SEO,
   endurecimiento HTTP y contratos de payload (`ApiContractIntegrationTest`). La
-  suite actual tiene **438 métodos de test** (unitarios + integración, conteo estático) y **2 reglas
+  suite actual tiene **552 métodos de test** (unitarios + integración, conteo estático) y **2 reglas
   ArchUnit** (`ArchitectureTest`: sin ciclos y `teacher` no depende de availability/verification).
-  El frontend suma **90 tests de Vitest** (lógica pura, transporte HTTP, metadatos SEO y componentes)
-  y **44 E2E** de Playwright.
+  El frontend suma **138 tests de Vitest** (lógica pura, transporte HTTP, metadatos SEO y componentes)
+  y **46 E2E** de Playwright (conteos del 2026-12-24; backend y E2E por conteo estático).
 - **SEO-001**: `SitemapIntegrationTest` cubre visibilidad D1, XML, chunks, 404 y cache headers;
   `src/seo/metadata.test.ts` cubre canonical/indexabilidad y los builders del servidor
   (importados de `api/seo.ts`), incluido JSON-LD, escaping y ausencia de PII;

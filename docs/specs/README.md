@@ -31,7 +31,7 @@ Aplica a toda spec que se escriba (Nivel 2). Cada spec es un archivo `SPEC-XXX-s
 10. **Datos afectados** — tablas/entidades (¿migración `V{n+1}`? ¿índices?).
 11. **Criterios de aceptación** — escenarios de prueba concretos (cada RF debería trazarse aquí).
 12. **Out of scope** — qué NO se implementa en esta spec.
-13. **Definition of Done** — checklist específico (además del DoD general de AGENTS.md).
+13. **Definition of Done** — checklist específico (además del DoD general de `docs/definition-of-done.md`).
 
 ## Reglas
 

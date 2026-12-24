@@ -6,7 +6,7 @@ requiere un ADR.
 
 ## Forma
 
-- **Java 17 / Spring Boot 3.5.16 / Maven**, un único artefacto desplegable bajo `com.claseya`.
+- **Java 17 / Spring Boot 4.2 / Maven** (`ADR-035`), un único artefacto desplegable bajo `com.claseya`.
 - **Monolito modular**: el código se agrupa por paquetes de dominio; un solo contexto de Spring,
   una sola base de datos.
 - Capas dentro de cada módulo: `controller` (solo HTTP) → `service` (reglas de negocio,
@@ -43,8 +43,8 @@ se mantiene a nivel service/DTO; los repositories no se alcanzan cruzando contro
 Módulos incorporados después de la primera versión: `oauth` (Google ID token), `verification`
 (evidencia y decisiones), `review` (opiniones y rating), `notification` (outbox SMTP/Brevo),
 `safety` (reportes y bloqueo) y
-`bootstrap` (seed demo). El detalle de endpoints, seguridad y flujos está en
-`guia-proyecto.md`.
+`bootstrap` (seed demo). El detalle de endpoints y flujos está en el `README.md` y en las specs (`docs/specs/`); la seguridad,
+en `docs/architecture/security.md`.
 
 ## Capa de SEO (SEO-001)
 
@@ -86,7 +86,7 @@ cliente para decidir *quién* actúa.
 
 ## Persistencia
 
-- El schema lo define Flyway (`src/main/resources/db/migration/V1..V18`); Hibernate corre con
+- El schema lo define Flyway (`src/main/resources/db/migration/V1..V25`); Hibernate corre con
   `spring.jpa.hibernate.ddl-auto=validate`.
 - Las entidades viven en `model`; cada asociación se mapea del lado owning (`@ManyToOne`/
   `@OneToOne` + `@JoinColumn`), las relaciones N:M son entidades join explícitas (sin
