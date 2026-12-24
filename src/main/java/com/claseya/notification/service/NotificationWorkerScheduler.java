@@ -7,13 +7,15 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 /**
- * Polls the outbox on a fixed delay (REVIEW2-002). Disabled in tests through
- * {@code app.notification.worker.enabled=false}; a multi-instance deployment is safe because the
- * claim uses {@code FOR UPDATE SKIP LOCKED}.
+ * Optional periodic poll of the outbox (REVIEW2-002): retries FAILED rows on their backoff and
+ * releases expired leases without waiting for the next dispatch. Off by default
+ * ({@code NOTIFICATION_POLL_ENABLED=false}) because every poll wakes the database and keeps a
+ * serverless compute (Neon) from suspending; {@link NotificationCommitDispatcher} delivers on
+ * commit. A multi-instance deployment is safe because the claim uses {@code FOR UPDATE SKIP LOCKED}.
  */
 @Component
-@ConditionalOnProperty(name = "app.notification.worker.enabled",
-        havingValue = "true", matchIfMissing = true)
+@ConditionalOnProperty(name = {"app.notification.worker.enabled",
+        "app.notification.worker.poll-enabled"}, havingValue = "true")
 public class NotificationWorkerScheduler {
 
     private static final Logger log = LoggerFactory.getLogger(NotificationWorkerScheduler.class);
