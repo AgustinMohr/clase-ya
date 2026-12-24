@@ -101,7 +101,7 @@ auth:
 security:
   rate-limit:
     enabled: ${RATE_LIMIT_ENABLED:true}
-    # Set true ONLY when a trusted proxy overwrites X-Forwarded-For/Forwarded.
+    # Set true ONLY when a trusted proxy overwrites X-Forwarded-For (the Forwarded header is never read).
     trust-forwarded-headers: ${RATE_LIMIT_TRUST_FORWARDED_HEADERS:false}
     max-entries: ${RATE_LIMIT_MAX_ENTRIES:50000}
     idle-ttl: ${RATE_LIMIT_IDLE_TTL:PT30M}
@@ -196,7 +196,7 @@ oauth:
 # through the `local` profile (see application-local.yml).
 app:
   # OPS-004: explicit declaration that the backend is behind a proxy that sanitizes
-  # X-Forwarded-For/Forwarded. It is required before trusting those headers for rate limiting.
+  # X-Forwarded-For. It is required before trusting that header for rate limiting.
   deployment:
     behind-trusted-proxy: ${BEHIND_TRUSTED_PROXY:false}
     # RT-08: shared secret that Vercel sets as X-Origin-Secret on every proxied request. When set,
