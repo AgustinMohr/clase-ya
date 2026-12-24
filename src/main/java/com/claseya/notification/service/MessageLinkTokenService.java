@@ -33,7 +33,7 @@ public class MessageLinkTokenService {
 
     public MessageLinkTokenService(MessageLinkTokenRepository repository,
                                    EntityManager entityManager,
-                                   @Value("${app.notification.link-ttl:PT168H}") Duration tokenTtl) {
+                                   @Value("${app.notification.link-ttl:PT72H}") Duration tokenTtl) {
         this.repository = repository;
         this.entityManager = entityManager;
         this.tokenTtl = tokenTtl;
@@ -51,6 +51,15 @@ public class MessageLinkTokenService {
         token.setExpiresAt(Instant.now().plus(tokenTtl));
         repository.save(token);
         return raw;
+    }
+
+    /**
+     * CR-02: a message link is a passwordless login, so revoking a user's sessions must also
+     * retire the links still waiting in their inbox.
+     */
+    @Transactional
+    public void revokeAll(UUID userId) {
+        repository.markAllUnusedAsUsed(userId, Instant.now());
     }
 
     /**

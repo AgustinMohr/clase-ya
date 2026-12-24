@@ -31,7 +31,9 @@ real; ver el paquete `security` y `SecurityConfig`.
 - **AUTH-004 (implementado)**: el JWT lleva `ver` (versión de sesión del usuario). Logout y reset
   de contraseña incrementan `users.session_version`; un token con versión vieja no autentica, sin
   una consulta extra (la versión viene con la fila `users` que el filtro ya carga). El logout
-  invalida todas las sesiones de la cuenta y borra la cookie.
+  invalida todas las sesiones de la cuenta y borra la cookie. Ambos eventos también dan por usados
+  los enlaces de mensaje pendientes (`message_link_tokens`), porque cada uno es un login sin
+  contraseña (CR-02, revisión de código 2026-12-24).
 - **FUTURO**: refresh tokens con rotación, MFA, otros proveedores sociales.
 - **Google OAuth (OAUTH-001, implementado)**: `POST /api/auth/google` valida el `id_token` de
   Google (firma/JWKS, `iss`, `aud`, `exp`, `email_verified`) y vincula por `users.google_sub`

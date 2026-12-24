@@ -63,7 +63,7 @@ public final class EmailTemplates {
 
                 %s
 
-                El enlace vence en 7 días y se puede usar una sola vez.
+                El enlace vence en 3 días y se puede usar una sola vez.
                 Para responder, entrá a ClaseYa. No compartas este correo.
                 """.formatted(greeting, student, link);
         String html = layout(
@@ -72,7 +72,7 @@ public final class EmailTemplates {
                         .formatted(HtmlUtils.htmlEscape(greeting), HtmlUtils.htmlEscape(student)),
                 "Abrir conversación",
                 link,
-                "<p>El enlace vence en 7 días y se puede usar una sola vez. Para responder, entrá a ClaseYa. No compartas este correo.</p>");
+                "<p>El enlace vence en 3 días y se puede usar una sola vez. Para responder, entrá a ClaseYa. No compartas este correo.</p>");
         return new EmailContent(subject, text, html);
     }
 

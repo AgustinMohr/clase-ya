@@ -21,4 +21,9 @@ public interface MessageLinkTokenRepository extends JpaRepository<MessageLinkTok
     @Modifying
     @Query("update MessageLinkToken t set t.usedAt = :now where t.id = :id and t.usedAt is null")
     int markUsed(@Param("id") UUID id, @Param("now") Instant now);
+
+    /** CR-02: retires every pending link of a user, so none outlives a logout or password reset. */
+    @Modifying
+    @Query("update MessageLinkToken t set t.usedAt = :now where t.user.id = :userId and t.usedAt is null")
+    int markAllUnusedAsUsed(@Param("userId") UUID userId, @Param("now") Instant now);
 }
