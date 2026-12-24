@@ -52,7 +52,8 @@ The contact email is **not sent inside the transaction**:
 3. Delivery retries with backoff (1, 5, 15, 60, 240 min); after 5 attempts the row is `DEAD`.
    A permanent failure (no transport configured, recipient gone) goes straight to `DEAD`.
 4. The email carries a single-use link `/mensajes/{id}?token=...`. Only the SHA-256 hash is stored
-   (`message_link_tokens`), with a 7-day TTL. `POST /api/auth/message-link` exchanges it for the
+   (`message_link_tokens`), with a 3-day TTL (`MESSAGE_LINK_TTL`, 7 days before CR-02). Logout and
+   password reset retire every pending link of the user. `POST /api/auth/message-link` exchanges it for the
    normal session cookie; a second attempt fails, and the SPA strips the token from the URL.
 
 Without any email transport configured (SMTP or Brevo) and without

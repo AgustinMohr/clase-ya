@@ -222,7 +222,7 @@ app:
       batch-size: ${NOTIFICATION_BATCH_SIZE:10}
       max-attempts: ${NOTIFICATION_MAX_ATTEMPTS:5}
     link-base-url: ${APP_BASE_URL:http://localhost:5173}
-    link-ttl: ${MESSAGE_LINK_TTL:PT168H}
+    link-ttl: ${MESSAGE_LINK_TTL:PT72H}
     # Development only: writes the single-use link to the log instead of sending it.
     log-links: ${MESSAGE_LINK_LOG:false}
     # NOTIF-001: email transport. `smtp` uses JavaMailSender (needs spring.mail.host);

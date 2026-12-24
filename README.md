@@ -463,7 +463,7 @@ desarrollo**:
 | `EMAIL_API_URL` | `https://api.brevo.com/v3/smtp/email` | Endpoint del proveedor HTTP |
 | `EMAIL_API_KEY` | *(vacío)* | API key del proveedor; **obligatoria** si `EMAIL_TRANSPORT=brevo` |
 | `EMAIL_API_CALL_TIMEOUT` | `PT10S` | Timeout de conexión/lectura del envío HTTP |
-| `MESSAGE_LINK_TTL` | `PT168H` | Vigencia del enlace de un solo uso del aviso de contacto (7 días) |
+| `MESSAGE_LINK_TTL` | `PT72H` | Vigencia del enlace de un solo uso del aviso de contacto (3 días; se revoca al cerrar sesión o restablecer la contraseña). El texto del correo dice "3 días": si cambiás la variable, cambialo también en `EmailTemplates` |
 | `MESSAGE_LINK_LOG` | `false` | **Solo desarrollo**: escribe el enlace de contacto en el log en vez de enviarlo |
 | `NOTIFICATION_WORKER_ENABLED` | `true` | Activa el worker del outbox (envía después del commit) |
 | `NOTIFICATION_POLL_INTERVAL_MS` | `15000` | Cada cuánto busca el worker filas pendientes |
