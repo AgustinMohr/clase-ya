@@ -72,3 +72,7 @@ updates:
       # React Router 8 is a major migration; keep 7.x patches and security updates.
       - dependency-name: "react-router"
         update-types: ["version-update:semver-major"]
+      # typescript-eslint 8 does not accept TypeScript 7 as a peer (ERESOLVE, PR #145). Upgrade both
+      # together once typescript-eslint supports the new major.
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
