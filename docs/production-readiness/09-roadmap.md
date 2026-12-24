@@ -90,7 +90,7 @@ Sin estas decisiones no se escribe el código correspondiente.
 
 | ID | Decisión | Opciones | Bloquea |
 |---|---|---|---|
-| D1 | Escaneo de evidencia | (a) ClamAV como servicio privado en Render (coste mensual, ~1–2 GB de RAM); (b) sin escaneo, bucket privado y riesgo aceptado por escrito | F0.5, RT-07 |
+| D1 | Escaneo de evidencia | (a) ClamAV como servicio privado en Render (coste mensual, ~1–2 GB de RAM); (b) sin escaneo, bucket privado y riesgo aceptado por escrito. **Decidido 2026-12-24: (b)**, ver ADR-036 | F0.5, RT-07 |
 | D2 | Retención | Cuánto se guardan la evidencia tras la decisión, los mensajes y las cuentas inactivas | F0.6, F2.2 |
 | D3 | Bloqueo de cuenta | Cuenta+IP, o CAPTCHA en lugar de bloqueo | F1.3 |
 | D4 | Human check | Exigirlo en el backend en rutas sensibles, o solo degradar `HumanGate` | F1.4 |

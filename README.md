@@ -497,7 +497,7 @@ En producción idealmente la evidencia usa `STORAGE_PROVIDER=s3` + `SCAN_ENABLED
 hosting no permite un escáner (Render Free no puede), `SCAN_ENABLED=false` +
 `ALLOW_UNSCANNED_EVIDENCE=true` mantiene el sistema operativo **declarando** que la evidencia no se
 escaneó; ver `STOR-002` y `ADR-031`. No actives `SCAN_ENABLED` sin un ClamAV alcanzable: el escáner
-falla cerrado y ninguna subida se completa.
+falla cerrado y ninguna subida se completa. **Producción adopta esta opción sin escaneo** (decisión del 2026-12-24, `ADR-036`; rige desde el próximo despliegue exitoso).
 
 **Guard de arranque (CFG-01 / OPS-004):** fuera de los perfiles `local` y `test`, la aplicación
 **no arranca** si `CAPTCHA_ENABLED` no es `true`, si `DEMO_SEED` es `true`, o si `SCAN_ENABLED` es
