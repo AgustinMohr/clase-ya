@@ -11,9 +11,10 @@ profesores particulares de la materia y la zona que necesitan. El alumno busca, 
 ClaseYa **no** gestiona reservas, agendas ni pagos: es un punto de encuentro con un contacto
 protegido y mensajería interna, pensado para evitar exponer datos personales.
 
-- **Estado:** en desarrollo activo. El backend, el frontend y las suites de tests funcionan; algunas
-  capacidades del producto todavía no están implementadas (ver [Estado y próximos pasos](#10-estado-y-próximos-pasos)).
-- **Ramas:** `main` = producción (protegida); `dev` = integración y pruebas. Las ramas de trabajo
+- **Estado:** en preparación para una beta cerrada. Las funcionalidades principales están implementadas;
+  quedan abiertos puntos de operación y seguridad antes del lanzamiento público (ver
+  [Estado y próximos pasos](#10-estado-y-próximos-pasos)).
+- **Ramas:** `main` = producción (protegida: solo por PR y con la CI en verde); `dev` = integración y pruebas. Las ramas de trabajo
   (`feat/...`, `fix/...`) son cortas y se borran al integrarse a `dev`.
 - **Repositorio:** https://github.com/AgustinMohr/clase-ya
 
@@ -68,7 +69,7 @@ comienza como spec en `docs/specs/`, se implementa con tests y recién después 
 terminada. El repositorio (código, specs, ADRs y docs) es la única fuente de verdad.
 
 Hoy conviven piezas **ya implementadas** (autenticación, perfiles, búsqueda, favoritos, mensajería,
-verificación documental y opiniones/rating) con piezas **en desarrollo o no implementadas**
+verificación documental, opiniones/rating, reportes y bloqueos) con piezas **no implementadas**
 (notificaciones in-app, MFA y refresh tokens). No es un producto
 terminado.
 
@@ -80,11 +81,13 @@ terminado.
 
 **Descubrimiento y perfiles públicos**
 - Landing con buscador por materia y acceso a las materias más buscadas.
-- Búsqueda pública de profesores con filtros por **modalidad** (Online / Presencial), **calificación**
-  mínima, **rango de precio por hora** y **“Solo verificados”**, con paginación.
+- Búsqueda pública de profesores por materia (sin distinguir acentos) con filtros por **ciudad**,
+  **modalidad** (Online / Presencial), **calificación** mínima, **rango de precio por hora** y
+  **“Solo verificados”**, con paginación.
 - Tarjetas de profesor: foto, nombre, rating, ciudad, precio por hora, modalidades y materias.
 - Perfil público del profesor: bio, materias, disponibilidad semanal declarada, formación,
   distintivo **Verificado / No verificado** y botón **Contactar**.
+- Páginas de términos, privacidad y ayuda; sitemap y prerender de las rutas públicas para buscadores.
 
 **Cuenta y acceso**
 - Registro e inicio de sesión con **email + contraseña** (BCrypt), con activación por enlace de un
@@ -92,6 +95,8 @@ terminado.
   contraseña exige mínimo 10 caracteres, letras y números; el
   registro responde siempre `202` para no revelar si el email existe.
 - Inicio de sesión con **Google OAuth** (validación de `id_token` en el backend).
+- CAPTCHA (Cloudflare Turnstile) en el registro, configurable por entorno.
+- **Cerrar sesión** o restablecer la contraseña revoca los tokens emitidos antes para esa cuenta.
 - Perfil de estudiante: nombre, nivel, ciudad (opcional) y descripción; universidad, carrera y año
   quedan como datos académicos opcionales.
 
@@ -103,6 +108,10 @@ terminado.
 - Bandeja de **Mensajes**: listado de conversaciones, lectura de mensajes, envío y marca de leído.
 - **Opiniones**: si el profesor respondió a su contacto, el estudiante puede publicar o editar una
   opinión (1..5 + comentario); una sola por profesor.
+
+**Seguridad entre usuarios**
+- **Reportar** y **bloquear** a la otra persona desde Mensajes. Un bloqueo, en cualquiera de los dos
+  sentidos, impide iniciar contactos y enviar mensajes entre ambas cuentas.
 
 **Para profesores**
 - Área **Mi anuncio**: nombre, bio, precio, ciudad, foto y nota de disponibilidad.
@@ -116,13 +125,15 @@ terminado.
 - **Respuesta a opiniones**: puede responder una vez por opinión desde su perfil público.
 
 **Para administración**
-- CRUD del catálogo académico (**University, AcademicUnit, Career, Subject, CareerSubject**).
+- CRUD del catálogo académico (**University, AcademicUnit, Career, Subject, CareerSubject**), solo por
+  API: el panel de administración todavía no tiene pantalla para el catálogo.
 - Directorio de cuentas con filtros y acciones de **activar / suspender / restaurar**.
 - Cola de verificación: ver docentes en revisión, revisar detalle, decidir
   (**VERIFIED / REJECTED / MORE_INFO_REQUIRED**) y revocar una verificación, con auditoría.
 - **Moderación de opiniones**: ocultar/restaurar con motivo y auditoría append-only.
+- **Cola de reportes**: revisar y resolver los reportes de usuarios.
 
-### En desarrollo o no implementadas (no las uses como si existieran)
+### No implementadas (no las uses como si existieran)
 
 - **Notificaciones in-app** (tabla `notifications` conservada para futuro), **MFA** y
   **refresh tokens**: no implementados. (La activación de cuentas, la recuperación de contraseña, el
@@ -139,7 +150,7 @@ terminado.
 
 ### Frontend (`frontend/`)
 - **React 18.3** + **TypeScript 5.6+** como lenguaje.
-- **Vite 8.3** como bundler y dev server (requiere **Node 20.19+ o 22.12+**).
+- **Vite 8.4** como bundler y dev server (requiere **Node 20.19+ o 22.12+**).
 - **Tailwind CSS 4.3** (vía `@tailwindcss/postcss`) con tema claro/oscuro y tokens semánticos.
 - Componentes propios; **lucide-react** para iconografía; **class-variance-authority** + `clsx` +
   `tailwind-merge` para variantes de componentes.
@@ -149,17 +160,18 @@ terminado.
 - **Playwright** para tests end-to-end.
 
 ### Backend (`src/`)
-- **Java 17**, **Maven**, **Spring Boot 4.1.3**.
+- **Java 17**, **Maven**, **Spring Boot 4.2.0** (ver `ADR-035`).
 - Arquitectura de **monolito modular** (paquetes por dominio bajo `com.claseya`), con capas
   `controller → service → repository`.
 - **Spring Web** (REST), **Spring Security** (JWT sin estado), **Spring Data JPA / Hibernate**,
   **Bean Validation**.
 - **jjwt 0.12.6** para firmar/validar JWT y **spring-security-oauth2-jose** para la validación del
   `id_token` de Google.
+- **Bucket4j** para el rate limiting en memoria y **AWS SDK S3** para guardar evidencia en R2/S3.
 - **Lombok** (opcional) y `spring-boot-devtools` (solo desarrollo, no entra en el JAR).
 
 ### Persistencia
-- **PostgreSQL** como única base. El schema es propiedad de **Flyway** (migraciones `V1..V21`).
+- **PostgreSQL** como única base. El schema es propiedad de **Flyway** (migraciones `V1..V25`).
 - Hibernate corre con `ddl-auto=validate`: la app **no** genera ni modifica el schema.
 - **Testcontainers (postgres:18)** para los tests de integración.
 
@@ -171,24 +183,26 @@ terminado.
 
 ### Infraestructura y calidad
 - **Dockerfile** multi-stage (build con Maven, runtime con JRE). La imagen final corre como usuario
-  no-root, con `HEALTHCHECK` contra `/actuator/health` y `-XX:MaxRAMPercentage=75`.
+  no-root, con `HEALTHCHECK` contra `/actuator/health/liveness` y `-XX:MaxRAMPercentage=75`.
 - **TypeScript estricto + ESLint** en el frontend: `npm run lint` se ejecuta en el gate de CI.
 - **Vitest + Testing Library** para lógica pura y componentes (`npm test`); Playwright queda para
   los flujos críticos.
 - **Un único `package.json`**: el de `frontend/`. La raíz es Maven/Java, sin tooling Node ni un
   segundo lockfile.
-- **Dependabot** para Maven (raíz: Spring/Testcontainers) y npm (`frontend`: Vite + React).
+- **Dependabot** semanal para Maven, npm (`frontend`) y GitHub Actions, con PRs a `dev`.
+- **Sentry** (opcional, por DSN) para errores del backend y del frontend.
 - **Tests** con Maven + Testcontainers y E2E con Playwright; scripts de PowerShell para
   test/verify/E2E/seed.
 - **Cobertura medida y exigida** (JaCoCo): piso de 85 % de líneas y 70 % de ramas en `verify`
-  (baseline actual: 88,7 % / 73,9 %).
+  (última medición registrada, 2026-11-17: 91,2 % / 76,0 %).
 - **CI en GitHub Actions**: `.github/workflows/ci.yml` (backend `mvn clean verify` con
   Testcontainers, frontend lint/unit tests/typecheck/build/audit, E2E Playwright con PostgreSQL +
-  demo seed y dependency review en PRs), `codeql.yml` (Java + TypeScript),
-  `dependency-submission.yml` (árbol Maven al dependency graph, que es lo que alimenta las alertas)
-  y `container-scan.yml` (Trivy sobre la imagen, semanal y en `main`). Para que sea un gate
-  obligatorio, activar branch protection en `main` con los checks `Backend`, `Frontend`, `E2E`,
-  `Dependency review`, `Analyze` y `Container scan`.
+  demo seed y dependency review en PRs), `dependency-submission.yml` (árbol Maven al dependency
+  graph, que es lo que alimenta las alertas), `container-scan.yml` (Trivy sobre la imagen, semanal y
+  en `main`; informa, no bloquea) y `db-backup.yml` (dump diario cifrado de la base a un bucket
+  privado). **CodeQL** corre con el *default setup* de GitHub, sin workflow en el repo.
+- **Gate de `main`:** un ruleset exige PR, rama al día y los checks `Backend`, `Frontend` y `E2E` en
+  verde; bloquea force-push y borrado.
 
 ---
 
@@ -231,9 +245,9 @@ flowchart LR
 
 - **En desarrollo:** el dev server de Vite hace de **proxy** de `/api` hacia `http://localhost:8080`,
   así que no hay CORS en local. La SPA usa una URL relativa (`api.ts`).
-- **En producción:** la SPA apunta al backend con `VITE_API_URL` y el backend permite ese origen vía
-  `FRONTEND_URL` (CORS). El hosting del frontend debe reescribir las rutas desconocidas a
-  `index.html` (fallback SPA); sin eso, un refresh en `/profesores/:id` devuelve 404 del servidor.
+- **En producción:** Vercel sirve la SPA y hace de proxy de `/api` hacia el backend en Render, así que
+  ambos comparten origen y la cookie de sesión viaja como same-site (`ADR-022`). `VITE_API_URL` queda
+  vacío. La base es PostgreSQL 18 en Neon. Ver [Despliegue en Vercel](#despliegue-en-vercel-spa--api-en-el-mismo-origen).
 - El contrato es **REST + JSON**. Las respuestas de listado reutilizan una forma de página genérica
   (`content / page / size / totalElements / totalPages`).
 
@@ -272,6 +286,9 @@ Todas las excepciones se traducen a una forma uniforme `ApiError`:
 | **405** | Método no permitido |
 | **409** | Conflicto (duplicado, transición inválida, recurso protegido) |
 | **413** | Archivo de evidencia mayor a 10 MB |
+| **415** | Tipo de contenido no soportado |
+| **429** | Límite de solicitudes superado (incluye `Retry-After`) |
+| **503** | Servicio externo no disponible o sin configurar (email, antivirus, etc.) |
 
 Nunca se filtran stack traces ni SQL al cliente.
 
@@ -313,6 +330,8 @@ sequenceDiagram
   de integración puede usar `Authorization: Bearer`.
 - El filtro **recarga el usuario en cada request**, así que una cuenta deshabilitada deja de operar
   de inmediato, incluso con un token todavía válido.
+- **Revocación**: cada JWT queda ligado a la `session_version` del usuario. Cerrar sesión o
+  restablecer la contraseña la incrementa e invalida los tokens anteriores de esa cuenta (AUTH-004).
 - **Contraseñas**: solo BCrypt (`password_hash`); nunca se guardan, loguean ni devuelven en texto.
 - **Google OAuth**: el backend valida `id_token` (firma/JWKS, `iss`, `aud`, `exp`, `email_verified`)
   y vincula por `google_sub`. No se persisten tokens de Google.
@@ -342,8 +361,8 @@ sequenceDiagram
   **SHA-256** y nombre saneado.
 
 ### Protección de credenciales y secretos
-- Los secretos vienen de **variables de entorno** (`DB_*`, `JWT_SECRET`, `JWT_EXPIRATION`,
-  `FRONTEND_URL`, `GOOGLE_CLIENT_ID`). `application.yml` contiene **defaults solo de desarrollo**,
+- Los secretos vienen de **variables de entorno** (`DB_PASSWORD`, `JWT_SECRET`, `ORIGIN_SECRET`,
+  `TURNSTILE_SECRET`, `EMAIL_API_KEY`, `STORAGE_SECRET_KEY`, etc.). `application.yml` contiene **defaults solo de desarrollo**,
   que no son secretos de producción.
 - Los DTOs públicos y personales **no** incluyen emails de terceros, direcciones, coordenadas
   exactas, tokens ni hashes.
@@ -362,7 +381,8 @@ sequenceDiagram
 - **Health check**: `GET /actuator/health` es público y devuelve solo el estado (`{"status":"UP"}`);
   no expone detalles ni métricas. Si el outbox tiene filas `DEAD`, reporta `DEGRADED` (HTTP 200)
   para que el monitoreo alerta sin reiniciar la app. `GET /actuator/metrics` requiere rol **ADMIN**.
-  Es la sonda que usa el despliegue.
+  Las sondas están separadas: `/actuator/health/liveness` (no depende de la base; la usa el
+  despliegue) y `/actuator/health/readiness` (incluye la base).
 - Errores estandarizados como `ApiError`, sin trazas ni SQL.
 
 ### Limitaciones y pendientes (no resueltas en el código)
@@ -380,8 +400,8 @@ Así vive ClaseYa una persona, sin conocer el código:
 1. **Entra a la plataforma.** Abre el sitio en el navegador. No hace falta cuenta para mirar: puede
    buscar y ver perfiles como visitante.
 2. **Busca o descubre profesores.** Escribe una materia en el buscador (con sugerencias) o toca una
-   de las materias populares. Puede afinar por modalidad (Online / Presencial), calificación, rango
-   de precio y “Solo verificados”.
+   de las materias populares. Puede afinar por ciudad, modalidad (Online / Presencial),
+   calificación, rango de precio y “Solo verificados”.
 3. **Consulta perfiles.** De cada profesor ve la tarjeta con foto, rating, zona, precio por hora y
    modalidades. Al abrir el perfil encuentra la bio, las materias, la **disponibilidad semanal**
    declarada, la formación y si está **Verificado**. El precio y el estado de verificación son
@@ -407,8 +427,8 @@ Así vive ClaseYa una persona, sin conocer el código:
 | Herramienta | Versión |
 |---|---|
 | **Java JDK** | 17 |
-| **Maven** | 3.9+ (o el wrapper si estuviera presente) |
-| **Node.js + npm** | 20.19+ o 22.12+ (lo exige Vite 8) |
+| **Maven** | 3.9+, o el wrapper incluido (`mvnw` / `mvnw.cmd`) |
+| **Node.js + npm** | 20.19+ o 22.12+ (lo exige Vite 8). La CI usa Node 22 |
 | **Docker Desktop** | Para la base PostgreSQL local y para los tests de integración (Testcontainers) |
 
 ### Variables de entorno (backend)
@@ -420,6 +440,7 @@ desarrollo**:
 |---|---|---|
 | `DB_URL` | `jdbc:postgresql://localhost:5432/claseya` | Conexión JDBC |
 | `DB_USERNAME` / `DB_PASSWORD` | `claseya` / `claseya` | Credenciales de la base |
+| `DB_POOL_*` / `DB_CONNECT_TIMEOUT_S` | ver `application.yml` | Pool Hikari y timeouts, ajustados para el autosuspend de Neon |
 | `JWT_SECRET` | placeholder de dev | Clave de firma JWT. **Obligatoria** y ≥32 bytes fuera de `local` |
 | `JWT_EXPIRATION` | `43200` | Vida del token (segundos; 12 h) |
 | `COOKIE_SECURE` | `true` | Flag `Secure` de las cookies de sesión/CSRF. `false` **solo** para HTTP local |
@@ -432,6 +453,8 @@ desarrollo**:
 | `RATE_LIMIT_ENABLED` | `true` | Activa/desactiva el limitador (RATE-001) |
 | `APP_BASE_URL` | `http://localhost:5173` | Origen público de la SPA; base de los enlaces de activación, canonical y sitemap (SEO-001) |
 | `AUTH_ACTIVATION_TTL` | `PT24H` | Vigencia del token de activación |
+| `AUTH_PASSWORD_RESET_TTL` | `PT30M` | Vigencia del enlace de recuperación de contraseña |
+| `HUMAN_CHECK_TTL` | `PT720H` | Vigencia de la verificación humana inicial (30 días) |
 | `AUTH_LOG_ACTIVATION_LINKS` | `false` | **Solo desarrollo**: escribe el enlace en el log en lugar de enviarlo |
 | `MAIL_HOST` / `MAIL_PORT` | *(vacío)* / `587` | SMTP del email de activación. Sin **ningún** transporte (SMTP o Brevo), el registro responde `503` |
 | `MAIL_USERNAME` / `MAIL_PASSWORD` | *(vacío)* | Credenciales SMTP |
@@ -455,7 +478,7 @@ desarrollo**:
 | `STORAGE_BUCKET` | *(vacío)* | Bucket privado de evidencia |
 | `STORAGE_ACCESS_KEY` / `STORAGE_SECRET_KEY` | *(vacío)* | Credenciales del bucket |
 | `STORAGE_PATH_STYLE` | `false` | `true` si el proveedor lo requiere |
-| `SCAN_ENABLED` | `false` | Escanea con ClamAV antes de guardar evidencia. Si es `false`, la evidencia queda `UNSCANNED` (STOR-002) |
+| `SCAN_ENABLED` | `false` | Escanea con ClamAV antes de guardar evidencia. Si es `false`, la evidencia queda `UNSCANNED` (STOR-002). Si es `true` y ClamAV no responde en `CLAMAV_HOST`, las subidas devuelven `503` |
 | `ALLOW_UNSCANNED_EVIDENCE` | `false` | Ack explícito para arrancar sin escáner fuera de `local`/`test` |
 | `CLAMAV_HOST` / `CLAMAV_PORT` | `localhost` / `3310` | ClamAV INSTREAM |
 | `CLAMAV_TIMEOUT_MS` | `5000` | Timeout del escaneo |
@@ -473,7 +496,8 @@ por entorno. Ver `docs/architecture/security.md` y el ADR-017.
 En producción idealmente la evidencia usa `STORAGE_PROVIDER=s3` + `SCAN_ENABLED=true` (ClamAV). Si el
 hosting no permite un escáner (Render Free no puede), `SCAN_ENABLED=false` +
 `ALLOW_UNSCANNED_EVIDENCE=true` mantiene el sistema operativo **declarando** que la evidencia no se
-escaneó; ver `STOR-002` y `ADR-031`.
+escaneó; ver `STOR-002` y `ADR-031`. No actives `SCAN_ENABLED` sin un ClamAV alcanzable: el escáner
+falla cerrado y ninguna subida se completa.
 
 **Guard de arranque (CFG-01 / OPS-004):** fuera de los perfiles `local` y `test`, la aplicación
 **no arranca** si `CAPTCHA_ENABLED` no es `true`, si `DEMO_SEED` es `true`, o si `SCAN_ENABLED` es
@@ -730,22 +754,27 @@ clase-ya/
 │  ├─ favorite/             Favoritos de estudiantes
 │  ├─ messaging/            Conversaciones, participantes, mensajes y estado de lectura
 │  ├─ verification/         Circuito de verificación académica (profesor + admin)
-│  ├─ bootstrap/            DemoDataSeeder (solo desarrollo)
+│  ├─ review/               Opiniones, respuesta del profesor y moderación
+│  ├─ safety/               Reportes y bloqueos entre usuarios
+│  ├─ notification/         Outbox de emails, worker y transportes SMTP/Brevo
+│  └─ bootstrap/            DemoDataSeeder (solo desarrollo)
 ├─ src/main/resources/
 │  ├─ application.yml        Configuración (defaults solo de desarrollo)
-│  ├─ db/migration/          Migraciones Flyway V1..V21 (schema)
+│  ├─ db/migration/          Migraciones Flyway V1..V25 (schema)
 │  └─ db/seed/demo-data.sql  Dataset demo (idempotente, solo desarrollo)
 ├─ src/test/java/com/claseya/  Tests unitarios e integración (Testcontainers)
 ├─ frontend/                 SPA React + TypeScript + Vite
 │  ├─ src/api.ts             Cliente de la API REST (tipado)
 │  ├─ src/auth/              Contexto de sesión (cookie HttpOnly + /api/auth/me)
-│  ├─ src/pages/             Landing, Búsqueda, Perfil de profesor, Mensajes, Mi anuncio
+│  ├─ src/pages/             Landing, búsqueda, perfil, mensajes, Mi anuncio, cuenta, admin y legales
 │  ├─ src/components/        Componentes de UI y de profesor
+│  ├─ api/ + middleware.ts   Prerender SEO en Vercel
 │  └─ tests/                 Suite E2E de Playwright
-├─ docs/                     Specs, ADRs, arquitectura, seguridad, testing y guías
-├─ scripts/                  test.ps1 · verify.ps1 · e2e.ps1 · seed-demo.ps1
-├─ Dockerfile                Imagen del backend (multi-stage)
-└─ AGENTS.md                 Reglas permanentes de desarrollo
+├─ docs/                     Specs, ADRs, arquitectura, seguridad, testing, runbooks y guías
+├─ scripts/                  test.ps1 · verify.ps1 · e2e.ps1 · load.ps1 · seed-demo.ps1
+├─ .github/                  Workflows de CI, escaneo y backup; Dependabot
+├─ docker-compose.yml        PostgreSQL 18 para desarrollo local
+└─ Dockerfile                Imagen del backend (multi-stage)
 ```
 
 Módulos hoja: `model` y `common`. El resto puede usar `model`, `common`, `security` y `user`. Existe
@@ -765,10 +794,22 @@ reutilización deliberada de helpers de presentación entre módulos (favoritos 
 - Favoritos y mensajería interna (con contacto que abre conversación).
 - Circuito de verificación académica con evidencia documental, auditoría y decisiones de admin.
 - Opiniones/rating: una por par estudiante↔profesor, respuesta del profesor y moderación admin.
+- Reportes, bloqueos y panel de administración (cuentas, verificaciones, opiniones y reportes).
+- Emails de activación, recuperación y aviso de contacto, con outbox y reintentos.
+- Operación: sondas de salud, Sentry, backup diario cifrado y runbook de recuperación.
 
-### En desarrollo
-- **Notificaciones in-app** y **chat en tiempo real (WebSockets)**; las opiniones, el aviso de
-  contacto por email y el rate limiting básico ya están implementados.
+### Pendiente antes del lanzamiento
+El estado de cada punto y su evidencia están en el
+[tracker de remediación](docs/production-readiness/07-remediation-tracker.md). Los principales:
+- **Evidencia documental:** definir el escaneo antivirus y la política de retención (RT-07).
+- **Configuración de producción:** terminar de archivar la verificación (RT-01).
+- **Cuentas y abuso:** unicidad del email sin distinguir mayúsculas (RT-17), bloqueo por intentos
+  fallidos (RT-23) y límites por destinatario en los emails de cuenta (RT-24).
+- **Privacidad:** borrado o anonimización de cuentas (RT-20) y purga de datos (RT-19).
+- **Entornos:** no hay staging (RT-16).
+
+### Sin implementar, sin fecha
+- **Notificaciones in-app**, **chat en tiempo real (WebSockets)**, **MFA** y **refresh tokens**.
 
 ### Fuera del alcance actual (documentado, no descartado a futuro)
 - **Reservas, agenda online y Calendly** quedaron **deprecadas como rumbo de producto**; las specs y
@@ -794,5 +835,8 @@ autor.
 
 ---
 
-**Documentación adicional:** `AGENTS.md` (reglas de desarrollo), `docs/product/` (producto),
-`docs/architecture/` (arquitectura, seguridad, decisiones/ADRs) y `docs/specs/` (specs activas).
+**Documentación adicional:** [`docs/development-workflow.md`](docs/development-workflow.md) (flujo de
+trabajo), [`docs/product/`](docs/product/) (producto), [`docs/architecture/`](docs/architecture/)
+(arquitectura, seguridad, ADRs), [`docs/specs/`](docs/specs/) (specs activas),
+[`docs/runbooks/`](docs/runbooks/) (recuperación) y [`SECURITY.md`](SECURITY.md) (reporte de
+vulnerabilidades).
