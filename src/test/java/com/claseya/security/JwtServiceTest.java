@@ -118,4 +118,26 @@ class JwtServiceTest {
                 user(UUID.randomUUID(), "a@example.com", UserRole.STUDENT))));
         assertFalse(service.isHumanCheckToken("not-a-token"));
     }
+
+    /** CR-05: the human check is signed with its own derived key, not the session key. */
+    @Test
+    void humanClaimsSignedWithTheSessionKey_areNotAHumanCheckToken() {
+        Instant now = Instant.now();
+        String forged = Jwts.builder()
+                .subject("human-check")
+                .claim("scope", "human")
+                .issuedAt(Date.from(now))
+                .expiration(Date.from(now.plusSeconds(600)))
+                .signWith(Keys.hmacShaKeyFor(SECRET.getBytes(StandardCharsets.UTF_8)))
+                .compact();
+
+        assertFalse(service().isHumanCheckToken(forged));
+    }
+
+    @Test
+    void humanCheckToken_isNotAcceptedAsASessionToken() {
+        String human = service().generateHumanCheckToken(Duration.ofHours(1));
+
+        assertThrows(JwtException.class, () -> service().parseToken(human));
+    }
 }
