@@ -33,22 +33,21 @@ git log -5 --oneline
 ```
 
 Reglas:
-- Nunca desarrollar directamente en `main` o `dev`.
-- Trabajar únicamente en ramas específicas para cada tarea.
-- Si la rama actual es permanente, detenerse y solicitar al usuario que cree o cambie a una rama de trabajo.
+- Nunca trabajar directamente sobre `main`.
+- Trabajar en una rama por tarea, creada desde `dev`; los cambios llegan a `dev` por Pull Request.
+- Respetar la rama y el estado actual del repositorio.
 - Nunca sobrescribir, descartar ni modificar cambios ajenos a la tarea actual.
 - Nunca asumir que el árbol de trabajo está limpio.
 
 ### 3. Permisos de Git
 
-**Permitido sin autorización:** Comandos de solo lectura como `status`, `branch`, `log`, `diff`, `show` y `remote -v`.
+La regla vigente es la de `CLAUDE.md` (sección *Git & Delivery*). Si este documento y `CLAUDE.md` difieren, vale `CLAUDE.md`.
+
+**Permitido sin autorización:** comandos de lectura (`status`, `branch`, `log`, `diff`, `show`, `remote -v`), `fetch` y `pull`, crear o cambiar de rama de trabajo, preparar archivos y crear commits en esa rama.
 
 **Requiere autorización explícita del usuario:**
-- Crear o cambiar de rama.
-- Preparar archivos (`git add`) y crear commits.
-- Obtener o enviar cambios (`pull`, `push` o `fetch`).
+- Hacer `push`, crear o integrar Pull Requests y desplegar.
 - Realizar merges, rebases o cherry-picks.
-- Crear o integrar Pull Requests.
 - Eliminar ramas o modificar la configuración de Git.
 
 Nunca ejecutar operaciones destructivas como `reset --hard`, `clean -fd`, `push --force` ni comandos que descarten cambios sin autorización explícita.
@@ -60,7 +59,7 @@ Nunca agregar todos los archivos indiscriminadamente con `git add .`.
 Para cada tarea:
 
 1. **Inspeccionar:** Comprender la implementación existente, la arquitectura y el estado del repositorio.
-2. **Planificar:** Identificar archivos afectados, pasos de implementación, riesgos y pruebas necesarias. Obtener aprobación antes de implementar.
+2. **Planificar:** Identificar archivos afectados, pasos de implementación, riesgos y pruebas necesarias. Para cambios complejos (comportamiento, seguridad, esquema o contrato), presentar el plan antes de implementar.
 3. **Implementar:** Respetar el alcance de la tarea, seguir las convenciones existentes y evitar refactorizaciones ajenas al objetivo o dependencias innecesarias.
 4. **Validar:** Ejecutar los tests relevantes de backend y frontend, los builds y `git diff --check`.
 5. **Revisar:** Inspeccionar el diff completo para detectar regresiones, secretos, archivos generados y cambios no relacionados.
@@ -84,7 +83,7 @@ Ejemplos:
 - `feat: add teacher search filters`
 - `fix: handle expired JWT sessions`
 
-Crear commits únicamente con autorización explícita del usuario. Revisar los cambios preparados antes de confirmar un commit.
+Revisar los cambios preparados antes de confirmar un commit; no incluir archivos temporales, secretos ni artefactos generados.
 
 ### 6. Integración y releases
 
@@ -95,7 +94,7 @@ Crear commits únicamente con autorización explícita del usuario. Revisar los 
 - Preferir Merge Commit para integrar `dev → main`.
 - Las correcciones críticas de producción se originan en `main` y también deben integrarse en `dev`.
 
-Nunca realizar merges ni pushes de forma autónoma.
+Nunca realizar merges, pushes ni despliegues sin autorización explícita.
 
 ### 7. Desarrollo en paralelo
 
@@ -109,9 +108,9 @@ Cuando varios agentes trabajen simultáneamente:
 ### 8. Principios fundamentales
 
 1. Preservar todos los cambios existentes del usuario.
-2. Nunca modificar directamente `main` o `dev`.
+2. Nunca trabajar directamente sobre `main`.
 3. Nunca realizar operaciones destructivas de Git de forma autónoma.
-4. Nunca crear commits, hacer push o merges sin autorización.
+4. Nunca hacer push, merge ni deploy sin autorización explícita.
 5. Nunca ocultar tests fallidos, conflictos o problemas pendientes.
 6. Inspeccionar siempre el diff final.
 7. El usuario conserva el control sobre el historial de Git y las publicaciones en producción.
