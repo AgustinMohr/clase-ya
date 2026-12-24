@@ -80,6 +80,37 @@ class DemoSeedIntegrationTest {
         assertThat(count("messages")).isGreaterThanOrEqualTo(100);
     }
 
+    /**
+     * The seed derives favorites, conversations and messages from row ids. Those rows must have
+     * fixed ids, otherwise the generated volume changes on every run and the counts above flake.
+     */
+    @Test
+    void rowsUsedAsRandomSeedsHaveDeterministicIds() {
+        assertThat(nonDeterministic("""
+                SELECT count(*) FROM users u
+                WHERE (u.email LIKE 'profe%@claseya.dev' OR u.email LIKE 'alumno%@claseya.dev')
+                  AND u.id <> md5('claseya-demo-user:' || u.email)::uuid""")).isZero();
+        assertThat(nonDeterministic("""
+                SELECT count(*) FROM teacher_profiles tp JOIN users u ON u.id = tp.user_id
+                WHERE u.email LIKE 'profe%@claseya.dev'
+                  AND tp.id <> md5('claseya-demo-teacher:' || u.email)::uuid""")).isZero();
+        assertThat(nonDeterministic("""
+                SELECT count(*) FROM student_profiles sp JOIN users u ON u.id = sp.user_id
+                WHERE u.email LIKE 'alumno%@claseya.dev'
+                  AND sp.id <> md5('claseya-demo-student:' || u.email)::uuid""")).isZero();
+        assertThat(nonDeterministic("""
+                SELECT count(*) FROM career_subjects cs
+                JOIN careers c ON c.id = cs.career_id
+                JOIN subjects s ON s.id = cs.subject_id
+                WHERE c.slug LIKE '%-demo'
+                  AND cs.id <> md5('claseya-demo-cs:' || c.slug || ':' || s.normalized_name)::uuid""")).isZero();
+    }
+
+    private int nonDeterministic(String sql) {
+        Integer total = jdbc.queryForObject(sql, Integer.class);
+        return total == null ? 0 : total;
+    }
+
     @Test
     void applyingTheSeedAgainChangesNothing() {
         Map<String, Integer> before = counts();

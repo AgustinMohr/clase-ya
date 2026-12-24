@@ -25,7 +25,10 @@ CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
 -- Entero estable en [0, mod) derivado de una semilla de texto.
 -- Centraliza la aritmética de hashtext (evita negativos y desbordes) y hace que
--- la generación de datos sea reproducible.
+-- la generación de datos sea reproducible. Las semillas usan ids de usuarios, perfiles y
+-- materias por carrera: por eso esas filas se insertan con id fijo (md5 de un dato estable).
+-- Con ids aleatorios, la cantidad de favoritos, conversaciones y mensajes cambiaba en cada
+-- corrida y DemoSeedIntegrationTest fallaba al azar.
 CREATE OR REPLACE FUNCTION pg_temp.demo_rand(seed text, mod int)
 RETURNS int LANGUAGE sql IMMUTABLE AS $$
     SELECT (((hashtext(seed)::bigint % mod) + mod) % mod)::int
@@ -120,8 +123,9 @@ ON CONFLICT (normalized_name) DO NOTHING;
 
 -- Materias por carrera. Incluye los 5 vínculos ya existentes para que el archivo
 -- funcione también en una base recién migrada; ON CONFLICT los preserva.
-INSERT INTO career_subjects (career_id, subject_id, year, semester, mandatory, active)
-SELECT c.id, s.id, v.year, v.semester, true, true
+INSERT INTO career_subjects (id, career_id, subject_id, year, semester, mandatory, active)
+SELECT md5('claseya-demo-cs:' || v.career_slug || ':' || v.subject_name)::uuid,
+       c.id, s.id, v.year, v.semester, true, true
 FROM (VALUES
     -- Ingeniería en Informática (FICH / UNL)
     ('ingenieria-informatica-demo',   'matemática i',            1, 1),
@@ -193,8 +197,9 @@ ON CONFLICT (career_id, subject_id) DO NOTHING;
 -- Casos borde de estado (no pueden autenticarse y no deben aparecer en la
 -- búsqueda pública): 51 y 55 PENDING, 53 INACTIVE, 54 SUSPENDED.
 -- profe03 tiene google_sub para poder probar la vinculación de OAUTH-001.
-INSERT INTO users (email, name, password_hash, role, status, google_sub, created_at, updated_at, last_login_at)
+INSERT INTO users (id, email, name, password_hash, role, status, google_sub, created_at, updated_at, last_login_at)
 SELECT
+    md5('claseya-demo-user:profe' || lpad(i::text, 2, '0') || '@claseya.dev')::uuid,
     'profe' || lpad(i::text, 2, '0') || '@claseya.dev',
     (ARRAY['Ana','Bruno','Carla','Diego','Elena','Facundo','Gabriela','Hernán','Ignacio','Julieta',
            'Karina','Lucas','Mariana','Nicolás','Olivia','Pablo','Rocío','Santiago','Tamara','Tomás',
@@ -218,8 +223,9 @@ ON CONFLICT (email) DO NOTHING;
 -- --- Estudiantes: alumno01 .. alumno35 ---------------------------------------
 -- Casos borde de estado: 33 PENDING, 34 INACTIVE, 35 SUSPENDED.
 -- alumno04 tiene google_sub (vinculación OAUTH-001).
-INSERT INTO users (email, name, password_hash, role, status, google_sub, created_at, updated_at, last_login_at)
+INSERT INTO users (id, email, name, password_hash, role, status, google_sub, created_at, updated_at, last_login_at)
 SELECT
+    md5('claseya-demo-user:alumno' || lpad(i::text, 2, '0') || '@claseya.dev')::uuid,
     'alumno' || lpad(i::text, 2, '0') || '@claseya.dev',
     (ARRAY['Sofía','Joaquín','Micaela','Thiago','Lucía','Franco','Agustina','Ramiro','Catalina','Ezequiel',
            'Martina','Gonzalo','Paula','Emiliano','Renata','Cristian','Florencia','Matías','Antonella','Lautaro',
@@ -259,10 +265,11 @@ ON CONFLICT (email) DO NOTHING;
 --   * profe49/50 en otras ciudades y 51..55 sin coordenadas.
 --   * rating_average/rating_count quedan en 0 hasta que exista el flujo de reviews.
 --   * price_per_hour: mínimo 3000 (profe06), máximo 25000 (profe05).
-INSERT INTO teacher_profiles (user_id, bio, verification_status, latitude, longitude, address,
+INSERT INTO teacher_profiles (id, user_id, bio, verification_status, latitude, longitude, address,
                               rating_average, rating_count, availability_note,
                               price_per_hour, city, photo_url, created_at, updated_at)
 SELECT
+    md5('claseya-demo-teacher:' || u.email)::uuid,
     u.id,
     CASE
       WHEN i = 49 THEN 'Profe de mate.'
@@ -338,8 +345,8 @@ ON CONFLICT (user_id) DO NOTHING;
 --   * current_year 1 (alumno01) y 12 (alumno02) -> extremos del CHECK.
 --   * bio NULL en 1 de cada 4, bio muy corta y bio larga.
 --   * carreras repartidas entre las tres universidades (UNL/UTN/UNR).
-INSERT INTO student_profiles (user_id, university_id, career_id, current_year, level, city, bio, created_at, updated_at)
-SELECT u.id, uni.id, car.id,
+INSERT INTO student_profiles (id, user_id, university_id, career_id, current_year, level, city, bio, created_at, updated_at)
+SELECT md5('claseya-demo-student:' || u.email)::uuid, u.id, uni.id, car.id,
        CASE WHEN i = 1 THEN 1 WHEN i = 2 THEN 12 ELSE 1 + (i % 5) END,
        'UNIVERSIDAD',
        CASE WHEN i % 2 = 0 THEN 'Santa Fe' ELSE 'Rosario' END,
