@@ -39,13 +39,38 @@ class ClientIpResolverTest {
     }
 
     @Test
-    void resolve_parsesForwardedHeaderWithIpv6() {
+    void resolve_parsesIpv6FromXForwardedFor() {
         RateLimitProperties properties = new RateLimitProperties();
         properties.setTrustForwardedHeaders(true);
         request.setRemoteAddr("10.0.0.1");
-        request.addHeader("Forwarded", "for=\"[2001:db8::1]:1234\";proto=https");
+        request.addHeader("X-Forwarded-For", "[2001:db8::1]:1234, 10.0.0.1");
 
         assertThat(new ClientIpResolver(properties).resolve(request)).isEqualTo("2001:db8::1");
+    }
+
+    /**
+     * CR-01: Vercel overwrites X-Forwarded-For but passes a client-supplied Forwarded header
+     * through, so a spoofed Forwarded value must never pick the rate-limit bucket.
+     */
+    @Test
+    void resolve_ignoresSpoofedForwardedHeaderAndUsesXForwardedFor() {
+        RateLimitProperties properties = new RateLimitProperties();
+        properties.setTrustForwardedHeaders(true);
+        request.setRemoteAddr("10.0.0.1");
+        request.addHeader("Forwarded", "for=198.51.100.9;proto=https");
+        request.addHeader("X-Forwarded-For", "203.0.113.7, 10.0.0.1");
+
+        assertThat(new ClientIpResolver(properties).resolve(request)).isEqualTo("203.0.113.7");
+    }
+
+    @Test
+    void resolve_ignoresForwardedHeaderWithoutXForwardedFor() {
+        RateLimitProperties properties = new RateLimitProperties();
+        properties.setTrustForwardedHeaders(true);
+        request.setRemoteAddr("10.0.0.1");
+        request.addHeader("Forwarded", "for=198.51.100.9");
+
+        assertThat(new ClientIpResolver(properties).resolve(request)).isEqualTo("10.0.0.1");
     }
 
     @Test

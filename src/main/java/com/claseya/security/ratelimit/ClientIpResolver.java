@@ -4,8 +4,12 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.stereotype.Component;
 
 /**
- * Resolves the client IP. Forwarded headers are only trusted when explicitly enabled, because a
+ * Resolves the client IP. X-Forwarded-For is only trusted when explicitly enabled, because a
  * directly exposed app could otherwise be trivially spoofed.
+ *
+ * <p>The RFC 7239 {@code Forwarded} header is deliberately ignored (CR-01): the trusted proxy
+ * (Vercel) overwrites X-Forwarded-For but passes a client-supplied {@code Forwarded} through, so
+ * reading it would let anyone pick a fresh rate-limit bucket per request.
  */
 @Component
 public class ClientIpResolver {
@@ -18,31 +22,12 @@ public class ClientIpResolver {
 
     public String resolve(HttpServletRequest request) {
         if (properties.isTrustForwardedHeaders()) {
-            String forwarded = firstValid(forwardedFor(request.getHeader("Forwarded")));
-            if (forwarded != null) {
-                return forwarded;
-            }
             String xForwardedFor = firstValid(firstSegment(request.getHeader("X-Forwarded-For")));
             if (xForwardedFor != null) {
                 return xForwardedFor;
             }
         }
         return request.getRemoteAddr();
-    }
-
-    private String forwardedFor(String header) {
-        if (header == null || header.isBlank()) {
-            return null;
-        }
-        for (String element : header.split(",")) {
-            for (String part : element.split(";")) {
-                String trimmed = part.trim();
-                if (trimmed.regionMatches(true, 0, "for=", 0, 4)) {
-                    return stripQuotes(trimmed.substring(4).trim());
-                }
-            }
-        }
-        return null;
     }
 
     private String firstSegment(String header) {
