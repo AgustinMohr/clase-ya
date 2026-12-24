@@ -7,8 +7,11 @@ import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import javax.crypto.Mac;
 import javax.crypto.SecretKey;
+import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
+import java.security.GeneralSecurityException;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Date;
@@ -24,16 +27,24 @@ import java.util.UUID;
  * unique {@code jti} travel inside. Role and display data are resolved from the database on
  * every request ({@code /api/auth/me} for the UI). The token lives in an HttpOnly cookie and is
  * never exposed to JavaScript (SEC-002 / ADR-020).
+ *
+ * <p>The human-check token is signed with its own key, derived from the same secret (CR-05), so a
+ * token of one kind can never validate as the other even if the claim checks change.
  */
 @Service
 public class JwtService {
 
+    private static final String HUMAN_CHECK_KEY_LABEL = "claseya-human-check";
+
     private final SecretKey key;
+    private final SecretKey humanCheckKey;
     private final long expirationSeconds;
 
     public JwtService(@Value("${jwt.secret}") String secret,
                       @Value("${jwt.expiration}") long expirationSeconds) {
-        this.key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
+        byte[] secretBytes = secret.getBytes(StandardCharsets.UTF_8);
+        this.key = Keys.hmacShaKeyFor(secretBytes);
+        this.humanCheckKey = Keys.hmacShaKeyFor(deriveKey(secretBytes, HUMAN_CHECK_KEY_LABEL));
         this.expirationSeconds = expirationSeconds;
     }
 
@@ -57,13 +68,17 @@ public class JwtService {
                 .claim("scope", "human")
                 .issuedAt(Date.from(now))
                 .expiration(Date.from(now.plus(ttl)))
-                .signWith(key)
+                .signWith(humanCheckKey)
                 .compact();
     }
 
     public boolean isHumanCheckToken(String token) {
         try {
-            Claims claims = parseToken(token);
+            Claims claims = Jwts.parser()
+                    .verifyWith(humanCheckKey)
+                    .build()
+                    .parseSignedClaims(token)
+                    .getPayload();
             return "human-check".equals(claims.getSubject())
                     && "human".equals(claims.get("scope"));
         } catch (JwtException | IllegalArgumentException ex) {
@@ -90,5 +105,16 @@ public class JwtService {
 
     public long getExpirationSeconds() {
         return expirationSeconds;
+    }
+
+    /** HMAC-SHA256(secret, label): a separate 256-bit key per token kind from one secret. */
+    private static byte[] deriveKey(byte[] secret, String label) {
+        try {
+            Mac mac = Mac.getInstance("HmacSHA256");
+            mac.init(new SecretKeySpec(secret, "HmacSHA256"));
+            return mac.doFinal(label.getBytes(StandardCharsets.UTF_8));
+        } catch (GeneralSecurityException ex) {
+            throw new IllegalStateException("HmacSHA256 is not available", ex);
+        }
     }
 }
