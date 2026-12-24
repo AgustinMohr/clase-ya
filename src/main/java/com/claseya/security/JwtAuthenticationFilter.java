@@ -23,13 +23,13 @@ import java.util.UUID;
  * <p>Browsers authenticate with the HttpOnly {@code CLASEYA_SESSION} cookie (SEC-002); the
  * integration suite/tooling may still use {@code Authorization: Bearer <token>}. On a valid
  * token it validates the signature, loads the account, and sets the {@code SecurityContext}.
+ * When a Bearer header is present it is the only credential considered and the cookie is ignored:
+ * those requests skip CSRF, so the cookie must not authenticate them (CR-04).
  * Invalid, expired, or tampered tokens leave the request unauthenticated. Disabled accounts are
  * never authenticated.
  */
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
-
-    private static final String BEARER_PREFIX = "Bearer ";
 
     private final JwtService jwtService;
     private final AppUserDetailsService userDetailsService;
@@ -71,6 +71,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     }
 
     private String resolveToken(HttpServletRequest request) {
+        if (BearerToken.isPresent(request)) {
+            return BearerToken.value(request);
+        }
         Cookie[] cookies = request.getCookies();
         if (cookies != null) {
             for (Cookie cookie : cookies) {
@@ -78,10 +81,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     return cookie.getValue();
                 }
             }
-        }
-        String header = request.getHeader("Authorization");
-        if (header != null && header.startsWith(BEARER_PREFIX)) {
-            return header.substring(BEARER_PREFIX.length());
         }
         return null;
     }

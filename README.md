@@ -258,7 +258,8 @@ Dentro de cada módulo, el flujo es siempre el mismo:
 ```
 HTTP request
   → Cadena de filtros de Spring Security (JWT sin estado)
-        JwtAuthenticationFilter: lee la cookie CLASEYA_SESSION (o "Authorization: Bearer"),
+        JwtAuthenticationFilter: lee "Authorization: Bearer" si viene (y entonces ignora la cookie)
+        o, si no, la cookie CLASEYA_SESSION;
         valida firma + expiración, recarga el usuario y exige status = ACTIVE
   → Controller  (mapea HTTP + @Valid)
   → Service     (@Transactional; valida ownership e invariantes)
@@ -372,7 +373,8 @@ sequenceDiagram
   `Authorization`, `Content-Type` y `X-XSRF-TOKEN`.
 - **CSRF activo para cookies**: los requests unsafe autenticados por cookie exigen
   `X-XSRF-TOKEN` (doble submit); los requests con Bearer están exentos porque un sitio cross-site
-  no puede poner ese header. La SPA cachea el token en memoria y lo renueva si recibe 403; el
+  no puede poner ese header. Si llega un Bearer, es la única credencial que se usa y la cookie se
+  ignora (CR-04), así que la exención nunca cubre una petición autenticada por cookie. La SPA cachea el token en memoria y lo renueva si recibe 403; el
   servidor no lo rota en cada escritura.
 - **Anti-enumeración**: los fallos de login devuelven un único mensaje genérico.
 - **Rate limiting (RATE-001)**: límites por IP para login/registro/Google y por usuario para contacto,
