@@ -2,6 +2,7 @@
 
 **ID:** SEARCH-001
 **Estado:** Activa — **aprobada en REVIEW (2026-09-30)**, en implementación
+**Código:** implementado; verificado el 2026-12-24 con `TeacherSearchIntegrationTest` (precio y paginación). El estado de aprobación de arriba no se modificó.
 **Carpeta:** `docs/specs/active/`
 **Nivel de cambio:** 2 (modifica el contrato de la API pública de búsqueda)
 

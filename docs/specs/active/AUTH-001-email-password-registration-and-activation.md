@@ -2,6 +2,7 @@
 
 **ID:** AUTH-001
 **Estado:** Aprobada — en implementación (2026-10-28)
+**Código:** implementado; verificado el 2026-12-24 con `AccountActivationIntegrationTest`. El estado de aprobación de arriba no se modificó.
 **Carpeta:** `docs/specs/active/`
 **Origen:** hallazgo `AUTH-01` de `review.md` (HIGH).
 **Depende de:** `OAUTH-001` (Google), `SEC-002` (cookie de sesión), `RATE-001` (rate limiting).

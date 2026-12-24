@@ -86,7 +86,7 @@ DONE
 - **TEST**: tests obligatorios para el comportamiento nuevo.
 - **VERIFY**: verificación determinista (ver abajo y `docs/testing/testing-strategy.md`).
 - **REVIEW**: revisión técnica del cambio contra la spec.
-- **DONE**: se cumple el Definition of Done de AGENTS.md y se reporta al humano.
+- **DONE**: se cumple `docs/definition-of-done.md` y se reporta al humano.
 
 ## Reglas
 

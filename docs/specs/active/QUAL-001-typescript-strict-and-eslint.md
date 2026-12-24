@@ -2,6 +2,7 @@
 
 **ID:** QUAL-001
 **Estado:** Aprobada — en implementación (2026-10-28)
+**Código:** implementado; verificado el 2026-12-24 con `tsconfig.json` estricto y `npm run lint` en CI. El estado de aprobación de arriba no se modificó.
 **Origen:** hallazgo `QUAL-01` de `review.md`.
 
 ---

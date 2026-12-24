@@ -2,6 +2,7 @@
 
 **ID:** AUTH-002
 **Estado:** Aprobada — en implementación (2026-10-28)
+**Código:** implementado; verificado el 2026-12-24 con `PasswordPolicyValidatorTest`. El estado de aprobación de arriba no se modificó.
 **Origen:** hallazgo `SEC-04` de `review.md`.
 **Depende de:** `AUTH-001` (activación), `RATE-001` (rate limiting), `ADR-020`.
 

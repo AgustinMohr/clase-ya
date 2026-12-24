@@ -1,6 +1,6 @@
 # ADR-015 — Google OAuth (flujo ID-token) y vinculación de cuentas
 
-**Estado:** Aceptado (OAUTH-001, fase de diseño; implementación pendiente).
+**Estado:** Aceptado (OAUTH-001). Implementado: `GoogleIdTokenVerifier`, `GoogleAuthIntegrationTest` (verificado 2026-12-24).
 
 ## Contexto
 ClaseYa requiere inicio de sesión con Google ("infaltable" según la dirección de producto) junto al

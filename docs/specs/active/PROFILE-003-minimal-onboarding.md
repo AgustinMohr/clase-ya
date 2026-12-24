@@ -2,6 +2,7 @@
 
 **ID:** PROFILE-003
 **Estado:** En review
+**Código:** implementado; verificado el 2026-12-24 con `StudentProfileIntegrationTest` (migración V19). El estado de aprobación de arriba no se modificó.
 **Origen:** auditoría de lanzamiento (2026-11-11): el perfil de estudiante exigía
 universidad/facultad/carrera/año. Un alumno de primaria, secundaria o un adulto no podía contactar
 sin inventar datos académicos, y el PRD §6 pide un perfil mínimo (nombre visible; ciudad opcional).

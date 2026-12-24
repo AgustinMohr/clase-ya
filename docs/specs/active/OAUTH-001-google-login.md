@@ -2,6 +2,7 @@
 
 **ID:** OAUTH-001
 **Estado:** Activa · en REVIEW · **Carpeta:** `docs/specs/active/`
+**Código:** implementado; verificado el 2026-12-24 con `GoogleIdTokenVerifierTest`, `GoogleAuthIntegrationTest`. El estado de aprobación de arriba no se modificó.
 **Última actualización:** 2026-09-02
 **Referencia de producto:** `docs/product/product-requirements.md` (Google OAuth "infaltable").
 

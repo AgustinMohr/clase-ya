@@ -2,6 +2,7 @@
 
 **ID:** PROFILE-004
 **Estado:** En review
+**Código:** implementado; verificado el 2026-12-24 con `TeacherProfileIntegrationTest` (migración V20). El estado de aprobación de arriba no se modificó.
 **Origen:** auditoría de lanzamiento (2026-11-11): para publicar una materia el profesor debía
 elegir universidad → facultad → carrera. Un profesor de apoyo escolar, primaria, secundaria o un
 idioma no encajaba en el catálogo académico.

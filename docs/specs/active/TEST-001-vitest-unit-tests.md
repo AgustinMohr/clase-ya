@@ -2,6 +2,7 @@
 
 **ID:** TEST-001
 **Estado:** Aprobada — en implementación (2026-10-28)
+**Código:** implementado; verificado el 2026-12-24 con Vitest en CI (138 tests). El estado de aprobación de arriba no se modificó.
 **Origen:** hallazgo `TEST-01` de `review.md`.
 
 ---

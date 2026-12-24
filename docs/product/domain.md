@@ -8,7 +8,8 @@ físico ver `docs/architecture/database.md`.
 - **User**: identidad única (email único normalizado en minúsculas, `passwordHash` BCrypt, `role`,
   `status`, timestamps, `lastLoginAt`, `name` público opcional). `role` es de un solo valor:
   STUDENT, TEACHER o ADMIN. `status`: PENDING / ACTIVE / INACTIVE / SUSPENDED.
-- **StudentProfile** (1:1 con User): `university`, `career`, `currentYear` (1-12), `bio`. Un
+- **StudentProfile** (1:1 con User): `level` y `city` como datos mínimos (V19); `university`,
+  `career` y `currentYear` (1-12) son opcionales, y universidad y carrera van juntas. Un
   usuario STUDENT crea su perfil con `POST /api/students/profile`.
 - **TeacherProfile** (1:1 con User): `bio`, `verificationStatus`
   (PENDING/UNDER_REVIEW/VERIFIED/REJECTED/MORE_INFO_REQUIRED), ubicación (`address`, `latitude`,
@@ -50,10 +51,12 @@ University 1:N AcademicUnit 1:N Career 1:N CareerSubject N:1 Subject
   conversación se crea con exactamente 2 participantes (estudiante + profesor); V1 mantiene una
   única conversación por par. `Message`: sender debe ser participante (FK compuesta en SQL),
   contenido trim no vacío (1..256), `readAt` por mensaje.
-- **Tablas legacy** (`bookings`, `reviews`, `reports`, `notifications`, `calendly_integrations`):
-  siguen en el schema de `V1` pero **no tienen entidad JPA, lógica ni rumbo de producto**
-  (`ADR-024`). No se construye sobre ellas. Los agregados `ratingAverage`/`ratingCount` del perfil
-  siguen existiendo, pero hoy no tienen una fuente de opiniones.
+- **Review** (activa desde V18, `OPINION-001`): una opinión por par estudiante↔profesor, rating
+  1..5, respuesta del profesor y moderación con auditoría. Alimenta `ratingAverage`/`ratingCount`.
+- **Report** y **UserBlock** (V22, `REPORT-001`): reportes de usuarios con cola admin y bloqueo
+  bidireccional que impide contactos y mensajes entre ambas cuentas.
+- **Tablas legacy:** `notifications` se conserva sin entidad JPA ni lógica; `bookings` y
+  `calendly_integrations` se eliminaron en V17 (`ADR-024`, `ADR-032`).
 
 ## Reglas de dominio vigentes
 

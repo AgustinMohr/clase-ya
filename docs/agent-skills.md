@@ -21,5 +21,5 @@ Reglas:
 4. Si se aplican varias habilidades, utiliza la combinación útil más pequeña.
 5. Si no estás seguro de si una habilidad aplica, inspecciona su `SKILL.md` antes de continuar.
 6. No afirmes que se usó una habilidad a menos que sus instrucciones se hayan cargado/leído realmente.
-7. Las habilidades complementan las especificaciones del proyecto, las ADR, `AGENTS.md` y la Definición de Hecho (DoD); no las anulan.
+7. Las habilidades complementan las especificaciones del proyecto, las ADR, `CLAUDE.md` y la Definición de Hecho (`docs/definition-of-done.md`); no las anulan.
 8. Nunca omitas las pruebas del proyecto, la validación o los requisitos de seguridad solo porque una habilidad no los mencione.

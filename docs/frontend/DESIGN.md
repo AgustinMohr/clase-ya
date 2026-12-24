@@ -490,7 +490,7 @@ Reglas:
 - **Merge de clases**: `cn()` (`clsx` + `tailwind-merge`). Nunca concatenar strings a mano cuando hay conflicto de variantes.
 - **Variantes**: `class-variance-authority` para componentes con variantes (Button, Badge).
 - **Tokens antes que hex**: usar clases semánticas/de paleta; no hardcodear colores ni espaciados repetidos.
-- **Librerías aprobadas**: `react-router`, `lucide-react`, `clsx`, `tailwind-merge`, `class-variance-authority`, `@fontsource/*`, `@react-oauth/google`. Dependencia nueva → justificación (AGENTS.md).
+- **Librerías aprobadas**: `react-router`, `lucide-react`, `clsx`, `tailwind-merge`, `class-variance-authority`, `@fontsource/*`, `@react-oauth/google`. Dependencia nueva → justificación (`CLAUDE.md`, `docs/agent-limits.md`).
 - **Sin `framer-motion`**: la animación es CSS/Tailwind.
 
 ---
@@ -507,7 +507,7 @@ Reglas:
    - Container: la v1.0 decía 1280px y padding 20/32/48; es **1152px** y 16/24/32.
    - Motion: la v1.0 recomendaba `framer-motion`; **no está instalado**.
    - Fuentes: una iteración anterior usó Coiny + Cabin Condensed; hoy es **Bungee + Open Sans**.
-2. **Referencias**: `AGENTS.md` apunta (a partir de este cambio) a `docs/frontend/DESIGN.md`.
+2. **Referencias**: las reglas de trabajo del repositorio (`CLAUDE.md`, `docs/agent-limits.md`) remiten a este documento para la UI.
 3. **Botones `sm` de 36px** por debajo del objetivo táctil de 44px (ver §13).
 4. **Renderizado público (SEO-001)**: las rutas públicas (`/`, `/buscar`, `/profesores/:id`) tienen una capa de prerender en Vercel que entrega HTML, canonical, Open Graph y JSON-LD; el backend sirve `sitemap.xml`. El resto de las rutas sigue siendo client-only y no hay SSR con hidratación (ver `ADR-034`).
 

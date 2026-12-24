@@ -2,6 +2,7 @@
 
 **ID:** OPS-002
 **Estado:** Aprobada — en implementación (2026-10-28)
+**Código:** implementado; verificado el 2026-12-24 con `Dockerfile` (usuario no root y `HEALTHCHECK`). El estado de aprobación de arriba no se modificó.
 **Origen:** hallazgo `OPS-02` de `review.md`.
 **Depende de:** `OPS-001` (health endpoint).
 

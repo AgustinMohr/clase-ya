@@ -2,6 +2,7 @@
 
 **ID:** OPS-004
 **Estado:** En review
+**Código:** implementado; verificado el 2026-12-24 con `ProductionConfigValidator` y sus tests. El estado de aprobación de arriba no se modificó.
 **Origen:** auditoría de lanzamiento (2026-11-11): el backend podía arrancar “UP” con
 `APP_BASE_URL` o `FRONTEND_URL` de desarrollo, cookies inseguras o sin transporte de email.
 **Nivel:** 2 (seguridad + operación).
